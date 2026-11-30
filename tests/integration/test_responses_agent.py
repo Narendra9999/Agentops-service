@@ -54,8 +54,8 @@ def test_responses_contract_preserves_team_hook_and_metadata():
 def test_responses_pre_guardrail_blocks_before_team_hook():
     agent = make_agent()
     agent.guardrails_enabled = True
-    agent.pre_llm_guardrails = MagicMock()
-    agent.pre_llm_guardrails.check.return_value = {"blocked": True, "message": "blocked"}
+    agent.guardrail_middleware.pre_checks = MagicMock()
+    agent.guardrail_middleware.pre_checks.check.return_value = {"blocked": True, "message": "blocked"}
     response = agent.predict(ResponsesAgentRequest(input=[{"role": "user", "content": "unsafe"}]))
     assert response.output[0].content[0]["text"] == "blocked"
     assert not hasattr(agent, "received")
@@ -64,10 +64,10 @@ def test_responses_pre_guardrail_blocks_before_team_hook():
 def test_post_guardrail_replaces_unsafe_response():
     agent = make_agent()
     agent.guardrails_enabled = True
-    agent.pre_llm_guardrails = MagicMock()
-    agent.pre_llm_guardrails.check.return_value = {"blocked": False}
-    agent.post_llm_guardrails = MagicMock()
-    agent.post_llm_guardrails.check.return_value = {"blocked": True, "message": "filtered"}
+    agent.guardrail_middleware.pre_checks = MagicMock()
+    agent.guardrail_middleware.pre_checks.check.return_value = {"blocked": False}
+    agent.guardrail_middleware.post_checks = MagicMock()
+    agent.guardrail_middleware.post_checks.check.return_value = {"blocked": True, "message": "filtered"}
     response = agent.predict(ResponsesAgentRequest(input=[{"role": "user", "content": "hello"}]))
     assert extract_response_text(response) == "filtered"
 
@@ -112,8 +112,8 @@ def test_streaming_pre_guardrail_returns_completed_block_message():
     agent = make_agent()
     agent.__class__ = StreamingEchoAgent
     agent.guardrails_enabled = True
-    agent.pre_llm_guardrails = MagicMock()
-    agent.pre_llm_guardrails.check.return_value = {"blocked": True, "message": "blocked"}
+    agent.guardrail_middleware.pre_checks = MagicMock()
+    agent.guardrail_middleware.pre_checks.check.return_value = {"blocked": True, "message": "blocked"}
     events = list(agent.predict_stream({"input": [{"role": "user", "content": "unsafe"}]}))
     assert events[-1].type == "response.output_item.done"
     assert events[-1].item["content"][0]["text"] == "blocked"
@@ -212,16 +212,16 @@ def test_structured_text_input_is_preserved_for_team_hook():
 def test_tool_history_does_not_replace_user_input_for_guardrails():
     agent = make_agent()
     agent.guardrails_enabled = True
-    agent.pre_llm_guardrails = MagicMock()
-    agent.pre_llm_guardrails.check.return_value = {"blocked": False}
-    agent.post_llm_guardrails = MagicMock()
-    agent.post_llm_guardrails.check.return_value = {"blocked": False}
+    agent.guardrail_middleware.pre_checks = MagicMock()
+    agent.guardrail_middleware.pre_checks.check.return_value = {"blocked": False}
+    agent.guardrail_middleware.post_checks = MagicMock()
+    agent.guardrail_middleware.post_checks.check.return_value = {"blocked": False}
     agent.predict(ResponsesAgentRequest(input=[
         {"role": "user", "content": "hello"},
         {"type": "function_call", "id": "tool-1", "call_id": "call-1", "name": "lookup", "arguments": "{}"},
         {"type": "function_call_output", "call_id": "call-1", "output": "tool result"},
     ]))
-    assert agent.pre_llm_guardrails.check.call_args.args[0] == "hello"
+    assert agent.guardrail_middleware.pre_checks.check.call_args.args[0] == "hello"
     assert agent.received.input[-1].type == "function_call_output"
     assert agent.received.input[-1].call_id == "call-1"
 

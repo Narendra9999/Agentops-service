@@ -54,8 +54,8 @@ def guards(model, order, blocked_at=None):
             return {'blocked': self.stage == blocked_at, 'message': 'Filtered by AgentOPS'}
 
     model._middleware.guardrails_enabled = True
-    model._middleware.pre_llm_guardrails = Guard('pre')
-    model._middleware.post_llm_guardrails = Guard('post')
+    model._middleware.guardrail_middleware.pre_checks = Guard('pre')
+    model._middleware.guardrail_middleware.post_checks = Guard('post')
 
 
 @pytest.mark.parametrize('kind', ['sync_responses', 'async_responses', 'python_model'])
@@ -357,12 +357,19 @@ def test_actual_supervisor_entrypoint_is_a_target_of_shared_middleware(monkeypat
             assert state['messages'][-1]['content'] == 'Explain Databricks usage'
             return {'messages': [NS(type='ai', tool_calls=[], content='Supervisor graph answer')]}
 
+    async def astream_events(self, state, config, version):
+        result = await self.ainvoke(state, config)
+        yield {'event': 'on_chat_model_stream', 'metadata': {'langgraph_node': 'final_answer'},
+               'data': {'chunk': NS(content=result['messages'][-1].content)}}
+    Graph.astream_events = astream_events
     monkeypatch.setattr(PlatformIntelligenceSupervisor, 'load_context', lambda *args: None)
     target = PlatformIntelligenceSupervisor()
     target.timeout, target.max_steps, target.graph = 10, 12, Graph()
     assert not isinstance(target, AgentOPSBase)
     config = yaml.safe_load((team / 'config.yaml').read_text())
     config['tracing'] = {}
+    # This lifecycle-order test injects legacy checks; policy judges are tested separately.
+    config['guardrails'] = {'enabled': False}
     model = wrapper(target, config)
     guards(model, order)
     if streaming:

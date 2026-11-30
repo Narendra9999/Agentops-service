@@ -1,0 +1,42 @@
+........................................................................ [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 66%]
+........................................................................ [ 88%]
+....................................                                     [100%]
+=============================== warnings summary ===============================
+tests/integration/test_agentops_wrapper_middleware.py: 6 warnings
+tests/integration/test_responses_agent.py: 1 warning
+tests/integration/test_team_asset_packaging.py: 6 warnings
+  /private/tmp/agentops-guardrail-tests/lib/python3.11/site-packages/mlflow/pyfunc/utils/data_validation.py:187: UserWarning: [33mAdd type hints to the `predict` method to enable data validation and automatic signature inference during model logging. Check https://mlflow.org/docs/latest/model/python_model.html#type-hint-usage-in-pythonmodel for more details.[0m
+    color_warning(
+
+tests/integration/test_agentops_wrapper_middleware.py::test_plain_targets_are_called_inside_one_shared_lifecycle[False-sync_responses]
+tests/integration/test_responses_agent.py::test_provider_native_trace_metrics_match_agentops_once[False]
+tests/integration/test_responses_agent.py::test_provider_native_trace_metrics_match_agentops_once[True]
+  /private/tmp/agentops-guardrail-tests/lib/python3.11/site-packages/mlflow/tracking/_tracking_service/utils.py:184: FutureWarning: The filesystem tracking backend (e.g., './mlruns') is deprecated as of February 2026. Consider transitioning to a database backend (e.g., 'sqlite:///mlflow.db') to take advantage of the latest MLflow features. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance.
+    return FileStore(store_uri, store_uri)
+
+tests/integration/test_agentops_wrapper_middleware.py: 7 warnings
+tests/integration/test_guardrail_middleware.py: 6 warnings
+  /private/tmp/agentops-guardrail-work/src/framework/agent_base.py:63: DeprecationWarning: pre_llm/post_llm guardrails are deprecated; migrate to policies with input/output phases and judge prompts
+    self.guardrail_middleware = GuardrailMiddleware(gr_config)
+
+tests/integration/test_guardrail_middleware.py::test_unified_middleware_redacts_before_blocking_and_preserves_input
+  /private/tmp/agentops-guardrail-work/tests/integration/test_guardrail_middleware.py:128: DeprecationWarning: pre_llm/post_llm guardrails are deprecated; migrate to policies with input/output phases and judge prompts
+    middleware = GuardrailMiddleware(config)
+
+tests/integration/test_guardrail_middleware.py::test_unified_middleware_checks_structured_artifacts
+  /private/tmp/agentops-guardrail-work/tests/integration/test_guardrail_middleware.py:138: DeprecationWarning: pre_llm/post_llm guardrails are deprecated; migrate to policies with input/output phases and judge prompts
+    middleware = GuardrailMiddleware({'post_llm': {'enabled_checks': ['pii_leakage']}})
+
+tests/integration/test_guardrail_middleware.py::test_unified_middleware_keeps_concurrent_decisions_separate
+  /private/tmp/agentops-guardrail-work/tests/integration/test_guardrail_middleware.py:163: DeprecationWarning: pre_llm/post_llm guardrails are deprecated; migrate to policies with input/output phases and judge prompts
+    middleware = GuardrailMiddleware({'pre_llm': {'enabled_checks': ['pii']}})
+
+tests/integration/test_guardrail_middleware.py::test_adversarial_evaluation_uses_serving_middleware[block-True]
+tests/integration/test_guardrail_middleware.py::test_adversarial_evaluation_uses_serving_middleware[redact-False]
+  /private/tmp/agentops-guardrail-work/tests/integration/test_guardrail_middleware.py:177: DeprecationWarning: pre_llm/post_llm guardrails are deprecated; migrate to policies with input/output phases and judge prompts
+    middleware = GuardrailMiddleware({'pre_llm': {
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+324 passed, 34 warnings in 10.11s

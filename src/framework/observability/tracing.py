@@ -43,6 +43,9 @@ def configure_native_instrumentation(config):
     if integration not in {"langchain", "openai"}:
         raise ValueError("tracing.instrumentation.integration must be langchain or openai")
     # Fail model loading rather than silently advertise tracing that is unavailable.
+    if enabled and integration == "langchain":
+        from framework.observability.provider_stream_usage import configure_provider_stream_usage
+        configure_provider_stream_usage()
     module = importlib.import_module("mlflow." + integration)
     module.autolog(disable=not enabled, log_traces=enabled, silent=False)
     if enabled:

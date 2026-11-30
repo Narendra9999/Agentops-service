@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "cleanup_duration": 0,
+    "creator_user_name": "narendra.merla@databricks.com",
+    "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+    "end_time": 1796064780092,
+    "execution_duration": 42000,
+    "job_id": 1046639342901671,
+    "job_run_id": 439736883523856,
+    "number_in_job": 105724610641351,
+    "run_id": 105724610641351,
+    "run_name": "stream_cleanup",
+    "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/1046639342901671/run/105724610641351",
+    "run_type": "SUBMIT_RUN",
+    "setup_duration": 4000,
+    "start_time": 1796064733644,
+    "state": {
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS",
+      "state_message": "",
+      "user_cancelled_or_timedout": false
+    },
+    "status": {
+      "state": "TERMINATED",
+      "termination_details": {
+        "code": "SUCCESS",
+        "message": "",
+        "type": "SUCCESS"
+      }
+    },
+    "tasks": [
+      {
+        "attempt_number": 0,
+        "cleanup_duration": 0,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+        "end_time": 1796064780092,
+        "environment_key": "validation",
+        "execution_duration": 42000,
+        "notebook_task": {
+          "notebook_path": "/Workspace/Users/narendra.merla@databricks.com/.bundle/agentops-guardrail-validation/fevm/files/tests/fevm/stream_cleanup_close_probe",
+          "source": "WORKSPACE"
+        },
+        "run_id": 105724610641351,
+        "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/1046639342901671/run/105724610641351",
+        "setup_duration": 4000,
+        "start_time": 1796064733644,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "message": "",
+            "type": "SUCCESS"
+          }
+        },
+        "task_key": "stream_cleanup"
+      }
+    ]
+  },
+  "notebook_output": {
+    "result": "{\"python\": \"3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]\", \"results\": [{\"case\": \"explicit_close_probe\", \"passed\": true, \"output\": \"...                                                                      [100%]\\n=============================== warnings summary ===============================\\n../../databricks/python/lib/python3.12/site-packages/_pytest/config/__init__.py:1277\\n../../databricks/python/lib/python3.12/site-packages/_pytest/config/__init__.py:1277\\n  /databricks/python/lib/python3.12/site-packages/_pytest/config/__init__.py:1277: PytestAssertRewriteWarning: Module already imported so cannot be rewritten: anyio\\n    self._mark_plugins_for_rewrite(hook)\\n\\ntests/integration/test_async_runtime.py::test_stream_close_cleans_native_resources_without_saving_partial_answer[True]\\n  /local_disk0/.ephemeral_nfs/envs/pythonEnv-ed848258-d1c4-4e00-927b-5820b3ba52d1/lib/python3.12/site-packages/mlflow/tracking/_tracking_service/utils.py:184: FutureWarning: The filesystem tracking backend (e.g., './mlruns') is deprecated as of February 2026. Consider transitioning to a database backend (e.g., 'sqlite:///mlflow.db') to take advantage of the latest MLflow features. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance.\\n    return FileStore(store_uri, store_uri)\\n\\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\\n3 passed, 34 deselected, 3 warnings in 0.81s\\n\"}]}",
+    "truncated": false
+  }
+}

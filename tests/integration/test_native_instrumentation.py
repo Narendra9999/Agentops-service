@@ -10,9 +10,13 @@ from framework.observability.tracing import configure_native_instrumentation
 @pytest.mark.parametrize('enabled', [True, False])
 def test_explicit_toggle(integration, enabled):
     module = Mock()
-    with patch('importlib.import_module', return_value=module) as load:
+    # Isolate provider imports from the broad importlib mock: importing
+    # Pydantic under that mock would cache Mock objects in its module state.
+    with patch('framework.observability.provider_stream_usage.configure_provider_stream_usage') as compatibility, \
+         patch('importlib.import_module', return_value=module) as load:
         configure_native_instrumentation({'tracing': {'instrumentation': {
             'enabled': enabled, 'integration': integration}}})
+    assert compatibility.call_count == int(enabled and integration == 'langchain')
     load.assert_called_once_with('mlflow.' + integration)
     module.autolog.assert_called_once_with(disable=not enabled, log_traces=enabled, silent=False)
 

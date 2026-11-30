@@ -1,0 +1,10 @@
+{
+  "trace_id": "tr-afce7ca4c0f6ac3c1e092ecc7fcd6558",
+  "state": "OK",
+  "token_usage": {
+    "input_tokens": 6571,
+    "output_tokens": 1903,
+    "total_tokens": 8474
+  },
+  "guardrail_span_count": 5
+}

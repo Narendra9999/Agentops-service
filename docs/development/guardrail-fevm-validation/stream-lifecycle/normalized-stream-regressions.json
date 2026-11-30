@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "cleanup_duration": 0,
+    "creator_user_name": "narendra.merla@databricks.com",
+    "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+    "end_time": 0,
+    "execution_duration": 0,
+    "job_id": 856710394774506,
+    "job_run_id": 1000414802155979,
+    "number_in_job": 174652261880413,
+    "run_id": 174652261880413,
+    "run_name": "guardrail_regressions",
+    "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/856710394774506/run/174652261880413",
+    "run_type": "SUBMIT_RUN",
+    "setup_duration": 4000,
+    "start_time": 1796067216532,
+    "state": {
+      "life_cycle_state": "RUNNING",
+      "state_message": "In run",
+      "user_cancelled_or_timedout": false
+    },
+    "status": {
+      "state": "RUNNING"
+    },
+    "tasks": [
+      {
+        "attempt_number": 0,
+        "cleanup_duration": 0,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+        "end_time": 0,
+        "environment_key": "validation",
+        "execution_duration": 0,
+        "notebook_task": {
+          "notebook_path": "/Workspace/Users/narendra.merla@databricks.com/.bundle/agentops-guardrail-validation/fevm/files/tests/fevm/guardrail_regression_validation",
+          "source": "WORKSPACE"
+        },
+        "run_id": 174652261880413,
+        "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/856710394774506/run/174652261880413",
+        "setup_duration": 4000,
+        "start_time": 1796067216532,
+        "state": {
+          "life_cycle_state": "RUNNING",
+          "state_message": "In run",
+          "user_cancelled_or_timedout": false
+        },
+        "status": {
+          "state": "RUNNING"
+        },
+        "task_key": "guardrail_regressions"
+      }
+    ]
+  },
+  "notebook_output": {}
+}

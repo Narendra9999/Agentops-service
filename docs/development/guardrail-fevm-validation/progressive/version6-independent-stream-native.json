@@ -1,0 +1,439 @@
+{
+  "trace_id": "tr-49fbf98e96c094d24c14f5844fd55c23",
+  "state": "OK",
+  "token_usage": {
+    "input_tokens": 58429,
+    "output_tokens": 399,
+    "total_tokens": 58828
+  },
+  "models": [
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 509,
+        "output_tokens": 22,
+        "total_tokens": 531,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 405,
+        "output_tokens": 22,
+        "total_tokens": 427,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "ChatDatabricks",
+      "usage": null,
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "ChatDatabricks",
+      "usage": null,
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 419,
+        "output_tokens": 9,
+        "total_tokens": 428,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 479,
+        "output_tokens": 9,
+        "total_tokens": 488,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 538,
+        "output_tokens": 9,
+        "total_tokens": 547,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 593,
+        "output_tokens": 9,
+        "total_tokens": 602,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 651,
+        "output_tokens": 9,
+        "total_tokens": 660,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 722,
+        "output_tokens": 9,
+        "total_tokens": 731,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 803,
+        "output_tokens": 9,
+        "total_tokens": 812,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 877,
+        "output_tokens": 9,
+        "total_tokens": 886,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 950,
+        "output_tokens": 9,
+        "total_tokens": 959,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1009,
+        "output_tokens": 9,
+        "total_tokens": 1018,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1069,
+        "output_tokens": 9,
+        "total_tokens": 1078,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1133,
+        "output_tokens": 9,
+        "total_tokens": 1142,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1208,
+        "output_tokens": 9,
+        "total_tokens": 1217,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1282,
+        "output_tokens": 9,
+        "total_tokens": 1291,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1347,
+        "output_tokens": 9,
+        "total_tokens": 1356,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1433,
+        "output_tokens": 9,
+        "total_tokens": 1442,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1488,
+        "output_tokens": 9,
+        "total_tokens": 1497,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1546,
+        "output_tokens": 9,
+        "total_tokens": 1555,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1600,
+        "output_tokens": 9,
+        "total_tokens": 1609,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1681,
+        "output_tokens": 9,
+        "total_tokens": 1690,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1754,
+        "output_tokens": 9,
+        "total_tokens": 1763,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1831,
+        "output_tokens": 9,
+        "total_tokens": 1840,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1896,
+        "output_tokens": 9,
+        "total_tokens": 1905,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 1970,
+        "output_tokens": 9,
+        "total_tokens": 1979,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2057,
+        "output_tokens": 9,
+        "total_tokens": 2066,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2136,
+        "output_tokens": 9,
+        "total_tokens": 2145,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2195,
+        "output_tokens": 9,
+        "total_tokens": 2204,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2260,
+        "output_tokens": 9,
+        "total_tokens": 2269,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2329,
+        "output_tokens": 9,
+        "total_tokens": 2338,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2406,
+        "output_tokens": 9,
+        "total_tokens": 2415,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2470,
+        "output_tokens": 22,
+        "total_tokens": 2492,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2545,
+        "output_tokens": 22,
+        "total_tokens": 2567,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2608,
+        "output_tokens": 9,
+        "total_tokens": 2617,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2693,
+        "output_tokens": 9,
+        "total_tokens": 2702,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2756,
+        "output_tokens": 14,
+        "total_tokens": 2770,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    },
+    {
+      "name": "guardrail_judge_model",
+      "usage": {
+        "input_tokens": 2781,
+        "output_tokens": 9,
+        "total_tokens": 2790,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "model": "databricks-claude-sonnet-4-6"
+    }
+  ]
+}

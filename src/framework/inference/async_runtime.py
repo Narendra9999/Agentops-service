@@ -72,12 +72,19 @@ async def iterate_blocking(factory, /, *args, **kwargs):
     loop = asyncio.get_running_loop()
     ready = asyncio.Event()
     channel = _StreamChannel(lambda: loop.call_soon_threadsafe(ready.set))
+    demand = Event()
 
     def consume():
         iterator = None
         try:
             iterator = iter(factory(*args, **kwargs))
             while not channel.stopped.is_set():
+                # Do not enter another blocking next() before consumer demand.
+                # This leaves the owner free to close on cancellation between chunks.
+                demand.wait()
+                demand.clear()
+                if channel.stopped.is_set():
+                    break
                 try:
                     item = next(iterator)
                 except StopIteration:
@@ -97,12 +104,14 @@ async def iterate_blocking(factory, /, *args, **kwargs):
     worker = asyncio.create_task(run_blocking(consume))
     try:
         while True:
-            ready.clear()
-            try:
-                kind, value = channel.queue.get_nowait()
-            except Empty:
-                await ready.wait()
-                continue
+            demand.set()
+            while True:
+                ready.clear()
+                try:
+                    kind, value = channel.queue.get_nowait()
+                    break
+                except Empty:
+                    await ready.wait()
             if kind == 'done':
                 break
             if kind == 'error':
@@ -110,6 +119,7 @@ async def iterate_blocking(factory, /, *args, **kwargs):
             yield value
     finally:
         channel.stopped.set()
+        demand.set()
         # Do not wait indefinitely for an upstream blocking request on cancel.
         # The worker closes the generator when its current operation returns.
         if worker.done():
@@ -120,6 +130,12 @@ async def iterate_blocking(factory, /, *args, **kwargs):
 
 class AsyncResponsesAgent(ResponsesAgent):
     """Add awaitable APIs while retaining MLflow's synchronous serving contract."""
+
+    def __init_subclass__(cls, **kwargs):
+        from framework.inference.stream_tracing import trace_stream
+        if "predict_stream" in cls.__dict__:
+            cls.predict_stream = trace_stream(cls.__dict__["predict_stream"])
+        super().__init_subclass__(**kwargs)
 
     async def apredict(self, request):
         return await run_blocking(self.predict, request)
@@ -153,6 +169,7 @@ def iterate_async_sync(factory):
     from contextvars import copy_context
     from threading import Thread
     channel = _StreamChannel()
+    demand = Event()
     owner = {}
 
     async def produce():
@@ -160,8 +177,14 @@ def iterate_async_sync(factory):
         owner['task'] = asyncio.current_task()
         try:
             async with aclosing(factory()) as upstream:
-                async for item in upstream:
+                while not channel.stopped.is_set():
+                    await run_blocking(demand.wait)
+                    demand.clear()
                     if channel.stopped.is_set():
+                        break
+                    try:
+                        item = await anext(upstream)
+                    except StopAsyncIteration:
                         break
                     await run_blocking(channel.send, 'item', item)
         except BaseException as exc:
@@ -182,6 +205,7 @@ def iterate_async_sync(factory):
     completed = False
     try:
         while True:
+            demand.set()
             kind, value = channel.queue.get()
             if kind == 'done':
                 completed = True
@@ -191,6 +215,7 @@ def iterate_async_sync(factory):
             yield value
     finally:
         channel.stopped.set()
+        demand.set()
         loop, task = owner.get('loop'), owner.get('task')
         if not completed and loop is not None and not loop.is_closed():
             try:

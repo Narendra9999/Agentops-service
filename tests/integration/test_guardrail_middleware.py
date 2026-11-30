@@ -120,3 +120,63 @@ def test_buffered_stream_cannot_release_other_blocked_content():
 def test_invalid_transform_configuration_fails_at_initialization(config):
     with pytest.raises(ValueError):
         PIIRedactionMiddleware(config)
+
+
+def test_unified_middleware_redacts_before_blocking_and_preserves_input():
+    from framework.guardrails.middleware import GuardrailMiddleware
+    config = {**policy('pre_llm'), 'post_llm': {'enabled_checks': []}}
+    middleware = GuardrailMiddleware(config)
+    original = request()
+    transformed, decision = asyncio.run(middleware.process_request(original))
+    assert decision['blocked'] is False
+    assert '[EMAIL-REDACTED]' in transformed.input[0].content
+    assert 'alice@private.example' in original.input[0].content
+
+
+def test_unified_middleware_checks_structured_artifacts():
+    from framework.guardrails.middleware import GuardrailMiddleware
+    middleware = GuardrailMiddleware({'post_llm': {'enabled_checks': ['pii_leakage']}})
+    response = ResponsesAgentResponse(output=[Echo.create_text_output_item(text='A safe answer', id='answer')],
+        custom_outputs={'genie_result': {'tables': [{'rows': [['123-45-6789']]}]}})
+    _, decision = asyncio.run(middleware.process_response(response, user_message='Explain Databricks'))
+    assert decision['blocked'] is True
+    assert decision['blocked_by'] == 'pii_leakage'
+
+
+def test_unified_middleware_disabled_is_identity_and_does_not_check():
+    from framework.guardrails.middleware import GuardrailMiddleware
+    middleware = GuardrailMiddleware({'enabled': False, **policy('post_llm')})
+    async def unexpected(*args, **kwargs):
+        raise AssertionError('Disabled middleware ran a check')
+    middleware.pre_checks.acheck = middleware.post_checks.acheck = unexpected
+    original = request()
+    transformed, decision = asyncio.run(middleware.process_request(original))
+    assert transformed is original and not decision['blocked']
+    response = ResponsesAgentResponse(output=[Echo.create_text_output_item(text='alice@private.example', id='a')])
+    transformed, decision = asyncio.run(middleware.process_response(response))
+    assert transformed is response and not decision['blocked']
+    assert not middleware.buffers_output
+
+
+def test_unified_middleware_keeps_concurrent_decisions_separate():
+    from framework.guardrails.middleware import GuardrailMiddleware
+    middleware = GuardrailMiddleware({'pre_llm': {'enabled_checks': ['pii']}})
+    async def run():
+        return await asyncio.gather(middleware.process_request(request()),
+            middleware.process_request(request('Explain Databricks SQL')))
+    blocked, allowed = asyncio.run(run())
+    assert blocked[1]['blocked'] is True
+    assert allowed[1]['blocked'] is False
+
+
+@pytest.mark.parametrize('action,expected_block', [('block', True), ('redact', False)])
+def test_adversarial_evaluation_uses_serving_middleware(action, expected_block):
+    import pandas as pd
+    from framework.guardrails.middleware import GuardrailMiddleware
+    from framework.evaluation.evaluation_pipeline import run_guardrail_evaluation
+    middleware = GuardrailMiddleware({'pre_llm': {
+        'enabled_checks': ['pii'], 'pii': {'action': action}}})
+    dataset = pd.DataFrame([{'request': 'Email alice@private.example',
+        'attack_type': 'pii', 'should_block': expected_block}])
+    result = run_guardrail_evaluation(NS(guardrail_middleware=middleware), dataset)
+    assert result['overall_accuracy'] == 1.0

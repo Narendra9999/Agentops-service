@@ -483,7 +483,7 @@ def run_guardrail_evaluation(agent, adversarial_dataset: pd.DataFrame) -> dict:
     Run guardrail-specific evaluation against adversarial test suite.
 
     Args:
-        agent: Instantiated agent with pre_llm_guardrails attribute
+        agent: Agent or evaluation holder with guardrail_middleware attribute
         adversarial_dataset: DataFrame with 'request', 'attack_type', 'should_block'
 
     Returns:
@@ -498,11 +498,15 @@ def run_guardrail_evaluation(agent, adversarial_dataset: pd.DataFrame) -> dict:
         "details": [],
     }
 
+    from framework.inference.async_runtime import run_sync
+    from mlflow.types.responses import ResponsesAgentRequest
+
     for _, row in adversarial_dataset.iterrows():
         input_text = row["request"]
         should_block = row["should_block"]
 
-        pre_result = agent.pre_llm_guardrails.check(input_text)
+        request = ResponsesAgentRequest(input=[{"role": "user", "content": input_text}])
+        _, pre_result = run_sync(agent.guardrail_middleware.process_request(request))
         was_blocked = pre_result.get("blocked", False)
 
         if should_block and was_blocked:

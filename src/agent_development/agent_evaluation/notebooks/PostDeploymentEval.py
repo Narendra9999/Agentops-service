@@ -174,7 +174,7 @@ print(f"Adversarial: {len(adversarial_df)} rows → {catalog}.{schema}.{eval_adv
 # COMMAND ----------
 
 import yaml
-from framework.guardrails.pre_llm import PreLLMGuardrails
+from framework.guardrails.middleware import GuardrailMiddleware
 from framework.evaluation.evaluation_pipeline import run_guardrail_evaluation
 from framework.notebook_bootstrap import resolve_agent_config_path
 
@@ -182,11 +182,11 @@ cfg_path = resolve_agent_config_path(bundle_root, team_name)
 with open(cfg_path) as f:
     agent_config = yaml.safe_load(f)
 
-pre_guardrails = PreLLMGuardrails(agent_config.get("guardrails", {}).get("pre_llm", {}))
+guardrail_middleware = GuardrailMiddleware(agent_config.get("guardrails", {}))
 adversarial_pd = spark.table(f"{catalog}.{schema}.{eval_adversarial_table}").toPandas()
 
 guardrail_results = run_guardrail_evaluation(
-    agent=type("Agent", (), {"pre_llm_guardrails": pre_guardrails})(),
+    agent=type("Agent", (), {"guardrail_middleware": guardrail_middleware})(),
     adversarial_dataset=adversarial_pd,
 )
 

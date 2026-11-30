@@ -24,7 +24,7 @@ def language_model_resources(config, resolved_llm_endpoint):
     if declarations is None:
         if config.get('multi_agent'):
             raise ValueError('Multi-agent teams must declare model.resources')
-        return [DatabricksServingEndpoint(endpoint_name=resolved_llm_endpoint)]
+        declarations = [{'type': 'serving_endpoint', 'name': resolved_llm_endpoint}]
     if not isinstance(declarations, list):
         raise ValueError('model.resources must be a list')
     factories = {
@@ -51,6 +51,24 @@ def language_model_resources(config, resolved_llm_endpoint):
             factory, argument = factories[kind]
             resources.append(factory(**{argument: name}))
             seen.add((kind, name))
+    guardrails = config.get('guardrails') or {}
+    if guardrails.get('enabled', True):
+        policies = guardrails.get('policies', [])
+        if not isinstance(policies, list):
+            raise ValueError('guardrails.policies must be a list')
+        for policy in policies:
+            if not isinstance(policy, dict):
+                raise ValueError('Guardrail policies must be objects')
+            if not policy.get('enabled', True):
+                continue
+            if policy.get('type') == 'pii' and policy.get('engine', 'deterministic') == 'deterministic':
+                continue
+            name = policy.get('model')
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError('Enabled guardrail requires a judge model serving endpoint')
+            if ('serving_endpoint', name) not in seen:
+                resources.append(DatabricksServingEndpoint(endpoint_name=name))
+                seen.add(('serving_endpoint', name))
     return resources
 
 

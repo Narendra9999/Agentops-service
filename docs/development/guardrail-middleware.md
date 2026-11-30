@@ -1,11 +1,34 @@
-# Configurable guardrail transformations
+# Config-driven guardrail middleware
 
-AgentOPS previously used verdict-only guardrails. `PreLLMGuardrails.check` detects
-input PII and blocks; `PostLLMGuardrails.check` detects response leakage and blocks.
-The base agent reads `blocked`, `blocked_by` and `message`; it does not interpret
-the post-check's existing `modifications` list as replacement response content.
-Both guardrail classes expose async compatibility adapters. Local regex checks do
-not need an LLM or additional inference tokens.
+> The new ranked LLM-judge implementation is documented in
+> [Prompt-based guardrails](llm-guardrails.md). The pre_llm/post_llm configuration
+> described below is retained temporarily for migration until replacement judge
+> prompts are supplied.
+
+AgentOPS constructs one `GuardrailMiddleware` from the existing `guardrails`
+configuration. Teams do not register middleware in their agent code or inherit a
+special class. The same middleware wraps single agents and supervisors.
+
+```text
+load history
+  -> GuardrailMiddleware.process_request(request)
+       -> selected input redaction
+       -> existing PreLLMGuardrails checks
+  -> invoke target (only when allowed)
+  -> GuardrailMiddleware.process_response(response, user_message, context)
+       -> selected output redaction
+       -> existing PostLLMGuardrails checks, including Genie artifacts
+  -> persist allowed response and return
+```
+
+Hooks return `(transformed_payload, decision)`; blocking decisions and transformed
+payloads are local to each invocation. The lifecycle handles rejection delivery,
+execution status, persistence and streaming. Middleware owns guardrail tags and
+check implementations. Exceptions continue through the shared lifecycle error
+handler; guardrail failures do not silently allow execution.
+
+Pre- and postdeployment adversarial evaluation also invokes the same configured
+input middleware, so redaction policies are evaluated consistently with serving.
 
 ## Comparison with PicoAgents
 
@@ -55,7 +78,7 @@ checks still execute: redaction does not bypass injection or compliance checks.
 Unknown actions or PII entities fail configuration validation. `entities` selects
 what to redact; other entity types may still be blocked by the existing detector.
 
-`PIIRedactionMiddleware.process_request` creates a new typed request. Input and
+`GuardrailMiddleware` composes `PIIRedactionMiddleware` for transformations and the existing blocking engines. Each hook returns the transformed payload and blocking decision. Input redaction creates a new typed request. Input and
 loaded history are transformed before checking and agent invocation; the original
 request is not mutated. `process_response` creates a new typed response before
 output checking and history persistence. IDs, roles, usage and authentication
@@ -88,6 +111,3 @@ metadata, image contents, raw App storage or request/response traces captured
 outside this boundary. Telemetry needs a separate tracing redaction policy.
 Regex detection can miss PII and can produce false positives; production policies
 may substitute a dedicated detector behind the same transformation boundary.
-
-The supervisor's deployed configuration keeps blocking enabled. Redaction has
-local integration coverage and is not enabled in the version-8 async rollout.

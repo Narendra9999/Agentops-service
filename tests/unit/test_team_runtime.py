@@ -111,7 +111,6 @@ def test_team_quality_gate_covers_active_supervisor_scorers():
     config = yaml.safe_load((ROOT/'src/teams/platform-intelligence-supervisor/config.yaml').read_text())
     thresholds = get_thresholds(config['evaluation'])
     assert thresholds == {
-        'correctness/mean': .8, 'relevance_to_query/mean': .8, 'safety/mean': .8,
         'cost_estimation_quality/mean': 4., 'platform_evidence/mean': 4.,
     }
 

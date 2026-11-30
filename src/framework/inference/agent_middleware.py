@@ -108,6 +108,7 @@ class TargetAgentAdapter:
                     yield event
 
     async def _stream(self, request, context):
+        from framework.inference.stream_tracing import target_stream
         target, request = self._bind(request, context)
         if self.chat is not None:
             stream = self.chat.stream(request, context)
@@ -116,7 +117,8 @@ class TargetAgentAdapter:
         else:
             native = getattr(target, 'apredict_stream', None)
             stream = (native(request) if isasyncgenfunction(native)
-                      else iterate_blocking(target.predict_stream, request))
+                      else iterate_blocking(
+                          lambda: target_stream(target.predict_stream, request)))
         async with aclosing(stream):
             async for event in stream:
                 yield event
@@ -134,10 +136,7 @@ class AgentOPSMiddleware(AgentOPSBase):
         self.adapter = TargetAgentAdapter(target, config) if target is not None else None
         if self.adapter is not None and self.adapter.contextual:
             self.session_store = target.session_store
-            self.pre_llm_guardrails = target.pre_llm_guardrails
-            self.post_llm_guardrails = target.post_llm_guardrails
             self.guardrail_middleware = target.guardrail_middleware
-            self.guardrails_enabled = target.guardrails_enabled
         self._buffers_stream_output()
 
     def _session_outputs(self, thread_id, user_id="", *, context=None):
@@ -149,6 +148,8 @@ class AgentOPSMiddleware(AgentOPSBase):
         return output
 
     def _buffers_stream_output(self):
+        if self.guardrails_enabled and getattr(self.guardrail_middleware, 'incremental_output', False):
+            return False
         mode = self.config.get('middleware', {}).get('streaming', {}).get('output_mode', 'buffered')
         if mode not in {'buffered', 'passthrough'}:
             raise ValueError('middleware.streaming.output_mode must be buffered or passthrough')

@@ -200,8 +200,8 @@ def test_native_async_guardrails_and_agent_hook_are_awaited(monkeypatch):
             raise AssertionError('Native async agent must be awaited')
 
     agent = Native({'session_history': {'enabled': False}, 'guardrails': {'enabled': True}})
-    agent.pre_llm_guardrails = Guard()
-    agent.post_llm_guardrails = Guard()
+    agent.guardrail_middleware.pre_checks = Guard()
+    agent.guardrail_middleware.post_checks = Guard()
     request = ResponsesAgentRequest(input=[{'role': 'user', 'content': 'question'}])
     response = run(agent.apredict(request))
     assert response.output[0].content[0]['text'] == 'answer'
@@ -283,7 +283,7 @@ def test_shared_stream_lifecycle_awaits_guards_and_native_storage():
 
     agent = middleware_agent(Native)
     agent.guardrails_enabled = True
-    agent.pre_llm_guardrails = agent.post_llm_guardrails = Guard()
+    agent.guardrail_middleware.pre_checks = agent.guardrail_middleware.post_checks = Guard()
     agent.session_store = SimpleNamespace(enabled=True, memory_enabled=True,
         _store=None, _store_error=None, _uc_last_error=None,
         aget_history=history, arecall_user_memories=memory, asave_full_session=save)

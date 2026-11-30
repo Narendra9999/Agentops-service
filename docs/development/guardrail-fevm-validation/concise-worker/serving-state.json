@@ -1,0 +1,54 @@
+{
+  "state": {
+    "config_update": "NOT_UPDATING",
+    "ready": "READY"
+  },
+  "traffic_config": {
+    "routes": [
+      {
+        "served_entity_name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_7",
+        "served_model_name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_7",
+        "traffic_percentage": 100
+      },
+      {
+        "served_entity_name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_5",
+        "served_model_name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_5",
+        "traffic_percentage": 0
+      },
+      {
+        "served_entity_name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_6",
+        "served_model_name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_6",
+        "traffic_percentage": 0
+      }
+    ]
+  },
+  "served_entities": [
+    {
+      "name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_5",
+      "entity_name": "fevm_catalog_naren.agentops_multi.platform_guardrail_validation",
+      "entity_version": "5",
+      "state": {
+        "deployment": "DEPLOYMENT_READY",
+        "deployment_state_message": ""
+      }
+    },
+    {
+      "name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_6",
+      "entity_name": "fevm_catalog_naren.agentops_multi.platform_guardrail_validation",
+      "entity_version": "6",
+      "state": {
+        "deployment": "DEPLOYMENT_READY",
+        "deployment_state_message": ""
+      }
+    },
+    {
+      "name": "fevm_catalog_naren-agentops_multi-platform_guardrail_validati_7",
+      "entity_name": "fevm_catalog_naren.agentops_multi.platform_guardrail_validation",
+      "entity_version": "7",
+      "state": {
+        "deployment": "DEPLOYMENT_READY",
+        "deployment_state_message": ""
+      }
+    }
+  ]
+}

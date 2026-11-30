@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "cleanup_duration": 0,
+    "creator_user_name": "narendra.merla@databricks.com",
+    "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+    "end_time": 1796065540635,
+    "execution_duration": 256000,
+    "job_id": 363903087267242,
+    "job_parameters": [
+      {
+        "default": "environment",
+        "name": "dependency_source"
+      },
+      {
+        "default": "fevm_catalog_naren",
+        "name": "catalog"
+      },
+      {
+        "default": "agentops_multi",
+        "name": "schema"
+      },
+      {
+        "default": "agentops_multi_audit",
+        "name": "audit_schema"
+      },
+      {
+        "default": "platform_guardrail_validation",
+        "name": "agent_name"
+      },
+      {
+        "default": "platform-intelligence-supervisor",
+        "name": "team_name"
+      },
+      {
+        "default": "fevm",
+        "name": "environment"
+      },
+      {
+        "default": "fe-platform-guardrails-validation",
+        "name": "agent_endpoint"
+      },
+      {
+        "default": "agentops-vs-endpoint",
+        "name": "vs_endpoint"
+      },
+      {
+        "default": "platform_docs_index",
+        "name": "vs_index"
+      },
+      {
+        "default": "guardrail_validation_golden",
+        "name": "eval_golden_table"
+      },
+      {
+        "default": "guardrail_validation_adversarial",
+        "name": "eval_adversarial_table"
+      },
+      {
+        "default": "guardrail_validation_results",
+        "name": "eval_results_table"
+      },
+      {
+        "default": "true",
+        "name": "skip_vector_search_creation"
+      },
+      {
+        "default": "yes",
+        "name": "skip_vector_search_setup"
+      },
+      {
+        "default": "no",
+        "name": "mlflow_tracing_uc_enabled"
+      }
+    ],
+    "job_run_id": 605434830184749,
+    "number_in_job": 1018639901340567,
+    "original_attempt_run_id": 1018639901340567,
+    "run_id": 1018639901340567,
+    "run_name": "pre_deployment_eval",
+    "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/363903087267242/run/1018639901340567",
+    "run_type": "JOB_RUN",
+    "setup_duration": 3000,
+    "start_time": 1796065281462,
+    "state": {
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS",
+      "state_message": "",
+      "user_cancelled_or_timedout": false
+    },
+    "status": {
+      "state": "TERMINATED",
+      "termination_details": {
+        "code": "SUCCESS",
+        "message": "",
+        "type": "SUCCESS"
+      }
+    },
+    "tasks": [
+      {
+        "attempt_number": 0,
+        "cleanup_duration": 0,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+        "end_time": 1796065540635,
+        "environment_key": "agentops",
+        "execution_duration": 256000,
+        "notebook_task": {
+          "base_parameters": {
+            "mlflow_experiment_id": "{{tasks.register_model.values.mlflow_experiment_id}}"
+          },
+          "notebook_path": "/Workspace/Users/narendra.merla@databricks.com/.bundle/agentops-guardrail-validation/fevm/files/src/agent_development/agent_evaluation/notebooks/PreDeploymentEval",
+          "source": "WORKSPACE"
+        },
+        "run_id": 1018639901340567,
+        "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/363903087267242/run/1018639901340567",
+        "setup_duration": 3000,
+        "start_time": 1796065281462,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "message": "",
+            "type": "SUCCESS"
+          }
+        },
+        "task_key": "pre_deployment_eval"
+      }
+    ],
+    "trigger": "ONE_TIME"
+  },
+  "notebook_output": {
+    "result": "{\"gate_passed\": true, \"quality_passed\": true, \"guardrail_accuracy\": 1.0, \"quality_scores\": {\"cost_estimation_quality/mean\": 5.0, \"platform_evidence/mean\": 5.0}, \"evaluation_id\": \"120c0008-7df9-4216-93eb-ff349475b6dd\"}",
+    "truncated": false
+  }
+}

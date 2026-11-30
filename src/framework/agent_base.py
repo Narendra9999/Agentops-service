@@ -15,7 +15,6 @@ from typing import Generator, Optional
 import logging
 import uuid
 import time
-import json
 from contextlib import AsyncExitStack, aclosing, asynccontextmanager
 
 # Public helpers remain importable here for existing team integrations.
@@ -30,9 +29,7 @@ from framework.inference.async_runtime import AsyncResponsesAgent, call_async_me
 
 from framework.inference.request_context import RequestContext
 
-from framework.guardrails.pre_llm import PreLLMGuardrails
-from framework.guardrails.post_llm import PostLLMGuardrails
-from framework.guardrails.middleware import PIIRedactionMiddleware
+from framework.guardrails.middleware import GuardrailMiddleware
 from framework.session.session_store import SessionStore
 from framework.inference import extract_request_text, extract_response_text
 
@@ -63,10 +60,7 @@ class AgentOPSBase(AsyncResponsesAgent):
 
         # Initialize guardrails from config
         gr_config = config.get("guardrails", {})
-        self.guardrails_enabled = gr_config.get("enabled", True)
-        self.guardrail_middleware = PIIRedactionMiddleware(gr_config)
-        self.pre_llm_guardrails = PreLLMGuardrails(gr_config.get("pre_llm", {}))
-        self.post_llm_guardrails = PostLLMGuardrails(gr_config.get("post_llm", {}))
+        self.guardrail_middleware = GuardrailMiddleware(gr_config)
 
         # Session history + long-term memory
         self.session_store = SessionStore(config)
@@ -82,6 +76,14 @@ class AgentOPSBase(AsyncResponsesAgent):
             "agentops.environment": environment,
             **tracing_config.get("default_tags", {}),
         }
+
+    @property
+    def guardrails_enabled(self):
+        return self.guardrail_middleware.enabled
+
+    @guardrails_enabled.setter
+    def guardrails_enabled(self, enabled):
+        self.guardrail_middleware.enabled = enabled
 
     @staticmethod
     def _resolve_environment(tracing_config: dict) -> str:
@@ -333,35 +335,16 @@ class AgentOPSBase(AsyncResponsesAgent):
 
         state["execution_stage"] = "input_guardrails"
         if self.guardrails_enabled:
-            request = await self.guardrail_middleware.process_request(request)
+            request, pre_result = await self.guardrail_middleware.process_request(request, context=state)
             messages = request.model_dump(exclude_none=True)["input"]
             user_message = extract_request_text(request)
-            conversation_context = " ".join(
-                extract_request_text({"input": [message]})
-                for message in messages[:-1] if message.get("role") == "user"
-            )
-
-        # ── Pre-LLM Guardrails ──
-        # Runs AFTER session history load so the intent check can see
-        # conversation context from prior turns via conversation_context.
-        if self.guardrails_enabled:
-            pre_result = await call_async_method(self.pre_llm_guardrails, "acheck", "check",
-                user_message, conversation_context=conversation_context)
             if pre_result.get("blocked"):
                 state["execution_outcome"] = "rejected"
-                mlflow.update_current_trace(tags={
-                    "agentops.guardrail.pre_llm.blocked": "true",
-                    "agentops.guardrail.pre_llm.blocked_by": pre_result.get("blocked_by", "unknown"),
-                })
                 yield self._build_response(
                     pre_result.get("message", "Request blocked by safety filters."),
                     thread_id, user_id, **context_args,
                 )
                 return
-            mlflow.update_current_trace(tags={
-                "agentops.guardrail.pre_llm.blocked": "false",
-                "agentops.guardrail.pre_llm.intent": pre_result.get("checks", {}).get("intent", {}).get("intent", "unknown"),
-            })
 
         # ── Recall long-term user memories ──
         # If user_id is provided, search Lakebase for relevant facts about this user
@@ -379,32 +362,51 @@ class AgentOPSBase(AsyncResponsesAgent):
             full_output = []
             stream_custom = {}
             stream_usage = None
-            async with aclosing(stream(request)) as upstream:
-                async for event in upstream:
-                    payload = event.model_dump(exclude_none=True)
-                    if event.type in {"error", "response.failed", "response.incomplete"}:
-                        raise RuntimeError(payload.get("message", "Target agent stream failed"))
-                    if event.type == "response.in_progress":
-                        # Status is a public target capability, separate from final output.
-                        # Never release a target-supplied response body before checks.
-                        if (request.custom_inputs or {}).get("stream_activity") is True:
-                            activity = (event.custom_outputs or {}).get("activity")
-                            yield ResponsesAgentStreamEvent(type="response.in_progress",
-                                response={"id": "activity", "object": "response", "status": "in_progress", "output": []},
-                                custom_outputs={"activity": activity} if activity else None)
-                        continue
-                    if event.type == "response.output_item.done":
-                        stream_custom.update(event.custom_outputs or {})
-                    envelope = payload.get("response") or {}
-                    stream_usage = payload.get("usage") or envelope.get("usage") or stream_usage
-                    if event.type == "response.output_item.done":
-                        full_output.append(event.model_dump(exclude_none=True)["item"])
-                        event = event.model_copy(update={"custom_outputs": {
-                            **self._session_outputs(thread_id, user_id, **context_args),
-                            **(event.custom_outputs or {}),
-                        }})
-                    if not self._buffers_stream_output():
-                        yield event
+            from framework.guardrails.judge_middleware import GuardrailBlocked
+            incremental = self.guardrails_enabled and getattr(self.guardrail_middleware, 'incremental_output', False)
+            guarded_upstream = (self.guardrail_middleware.process_stream(stream(request), context=state)
+                                if incremental else stream(request))
+            try:
+                async with aclosing(guarded_upstream) as upstream:
+                    async for event in upstream:
+                        payload = event.model_dump(exclude_none=True)
+                        if event.type in {"error", "response.failed", "response.incomplete"}:
+                            raise RuntimeError(payload.get("message", "Target agent stream failed"))
+                        if event.type == "response.in_progress":
+                            # Status is a public target capability, separate from final output.
+                            # Never release a target-supplied response body before checks.
+                            if ((request.custom_inputs or {}).get("stream_activity") is True
+                                    and not getattr(self.guardrail_middleware, "has_output", False)):
+                                activity = (event.custom_outputs or {}).get("activity")
+                                yield ResponsesAgentStreamEvent(type="response.in_progress",
+                                    response={"id": "activity", "object": "response", "status": "in_progress", "output": []},
+                                    custom_outputs={"activity": activity} if activity else None)
+                            continue
+                        if event.type == "response.output_item.done":
+                            stream_custom.update(event.custom_outputs or {})
+                        envelope = payload.get("response") or {}
+                        stream_usage = payload.get("usage") or envelope.get("usage") or stream_usage
+                        if event.type == "response.output_item.done":
+                            full_output.append(event.model_dump(exclude_none=True)["item"])
+                            event = event.model_copy(update={"custom_outputs": {
+                                **self._session_outputs(thread_id, user_id, **context_args),
+                                **(event.custom_outputs or {}),
+                            }})
+                            if state.get("guardrail_evaluations"):
+                                event.custom_outputs["guardrails"] = {
+                                    "evaluations": [dict(r) for r in state["guardrail_evaluations"]]}
+                        # Text streams immediately; completion waits for finalized usage and persistence.
+                        if not self._buffers_stream_output() and event.type != "response.output_item.done":
+                            yield event
+            except GuardrailBlocked as blocked:
+                state['execution_outcome'] = 'rejected'
+                state['execution_stage'] = 'output_guardrails'
+                state.setdefault('usage_tags', {})['agentops.usage.status'] = 'partial'
+                if blocked.approved_item is not None:
+                    yield ResponsesAgentStreamEvent(type='response.output_item.done', item=blocked.approved_item)
+                yield self._build_response(blocked.decision.get('message', 'Content filtered by guardrails.'),
+                    thread_id, user_id, **context_args)
+                return
             response = ResponsesAgentResponse(output=full_output, custom_outputs=stream_custom,
                 **({"usage": stream_usage} if stream_usage is not None else {}))
         else:
@@ -412,19 +414,10 @@ class AgentOPSBase(AsyncResponsesAgent):
 
         state["execution_stage"] = "output_guardrails"
         # ── Post-LLM Guardrails ──
-        if self.guardrails_enabled:
-            response = await self.guardrail_middleware.process_response(response)
-            response_text = extract_response_text(response)
-            # User-visible structured artifacts are checked at the same outer
-            # boundary as answer text, independent of which target produced them.
-            artifact = (response.custom_outputs or {}).get("genie_result")
-            checked_text = response_text + ("\n" + json.dumps(artifact, default=str) if artifact else "")
-            post_result = await call_async_method(self.post_llm_guardrails, "acheck", "check", user_message, checked_text, state)
+        if self.guardrails_enabled and not (streaming and incremental):
+            response, post_result = await self.guardrail_middleware.process_response(
+                response, user_message=user_message, context=state)
             if post_result.get("blocked"):
-                mlflow.update_current_trace(tags={
-                    "agentops.guardrail.post_llm.blocked": "true",
-                    "agentops.guardrail.post_llm.blocked_by": post_result.get("blocked_by", "unknown"),
-                })
                 if not streaming or self._buffers_stream_output():
                     state["execution_outcome"] = "rejected"
                     yield self._build_response(
@@ -433,8 +426,6 @@ class AgentOPSBase(AsyncResponsesAgent):
                     )
                     return
                 logger.warning("Post-LLM guardrail flagged streamed response: %s", post_result.get("blocked_by"))
-            else:
-                mlflow.update_current_trace(tags={"agentops.guardrail.post_llm.blocked": "false"})
 
         # ── Tag with latency + token usage ──
         latency_ms = (time.time() - start_time) * 1000
@@ -478,11 +469,12 @@ class AgentOPSBase(AsyncResponsesAgent):
             custom_outputs.update(response.custom_outputs)
             if merged_tags:
                 custom_outputs["tags"] = merged_tags
+        if state.get("guardrail_evaluations"):
+            custom_outputs["guardrails"] = {"evaluations": [dict(r) for r in state["guardrail_evaluations"]]}
         response.custom_outputs = custom_outputs
 
         state["execution_stage"] = "completed"
-        if not streaming or self._buffers_stream_output():
-            yield response
+        yield response
 
     @mlflow.trace(name="load_session_history", span_type="RETRIEVER")
     def _load_session_history(
@@ -580,7 +572,10 @@ class AgentOPSBase(AsyncResponsesAgent):
 
     @staticmethod
     def _session_outputs(thread_id, user_id="", *, context):
-        return {"thread_id": thread_id, **({"user_id": user_id} if user_id else {})}
+        outputs = {"thread_id": thread_id, **({"user_id": user_id} if user_id else {})}
+        if context.get("guardrail_evaluations"):
+            outputs["guardrails"] = {"evaluations": [dict(r) for r in context["guardrail_evaluations"]]}
+        return outputs
 
     def _build_response(
         self, content: str, thread_id: str, user_id: str = "", *, context

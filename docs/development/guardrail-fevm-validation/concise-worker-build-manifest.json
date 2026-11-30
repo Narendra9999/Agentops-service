@@ -1,0 +1,18 @@
+{
+  "src/teams/platform-intelligence-supervisor/agent/PlatformintelligenceSupervisor.py": {
+    "sha256": "3e36ca1fb0a7f65cd5c34cf311b5a55943a8f5f3d64d5ce14e2025cc6d4055ae",
+    "matches_source": true
+  },
+  "src/teams/platform-intelligence-supervisor/agent/workers/platform_engineering.py": {
+    "sha256": "bdf7144653887b281028fa09d1c1a1877674e478289aecb108c1cbd36a698475",
+    "matches_source": true
+  },
+  "src/teams/platform-intelligence-supervisor/configs/prompts.json": {
+    "sha256": "3ea121d0f79d345d990c6406bfb0da021bbf95cb46750342907995d7e8c1f5df",
+    "matches_source": true
+  },
+  "tests/integration/test_platform_intelligence_supervisor_team.py": {
+    "sha256": "ff8d822239bedafebb1ecf79048979cf9c9ca40a9374dd788eb5c64f4f862734",
+    "matches_source": true
+  }
+}

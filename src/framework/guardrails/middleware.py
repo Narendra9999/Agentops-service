@@ -103,3 +103,83 @@ class PIIRedactionMiddleware:
                     artifact[field] = self._redact(artifact[field], self.post)
         self._tag('post_llm', payload != response.model_dump(exclude_none=True))
         return ResponsesAgentResponse.model_validate(payload)
+
+
+class LegacyGuardrailMiddleware:
+    """Config-driven input/output redaction and blocking at the agent boundary.
+
+    Each hook returns the transformed payload and its check decision. Decisions
+    are invocation-local; the base lifecycle handles rejection delivery and
+    persistence. Customer agents need no middleware-specific implementation.
+    """
+
+    def __init__(self, config):
+        from .pre_llm import PreLLMGuardrails
+        from .post_llm import PostLLMGuardrails
+        self.enabled = config.get('enabled', True)
+        self.redaction = PIIRedactionMiddleware(config)
+        self.pre_checks = PreLLMGuardrails(config.get('pre_llm') or {})
+        self.post_checks = PostLLMGuardrails(config.get('post_llm') or {})
+
+    @property
+    def buffers_output(self):
+        return self.enabled and self.redaction.buffers_output
+
+    @staticmethod
+    def _record(stage, decision):
+        tags = {f'agentops.guardrail.{stage}.blocked': str(bool(decision.get('blocked'))).lower()}
+        if decision.get('blocked'):
+            tags[f'agentops.guardrail.{stage}.blocked_by'] = decision.get('blocked_by', 'unknown')
+        elif stage == 'pre_llm':
+            tags['agentops.guardrail.pre_llm.intent'] = decision.get('checks', {}).get('intent', {}).get('intent', 'unknown')
+        mlflow.update_current_trace(tags=tags)
+
+    async def process_request(self, request, *, context=None):
+        from framework.inference import extract_request_text
+        from framework.inference.async_runtime import call_async_method
+        if not self.enabled:
+            return request, {'blocked': False}
+        request = await self.redaction.process_request(request)
+        messages = request.model_dump(exclude_none=True)['input']
+        history = ' '.join(extract_request_text({'input': [message]})
+                           for message in messages[:-1] if message.get('role') == 'user')
+        decision = await call_async_method(self.pre_checks, 'acheck', 'check',
+            extract_request_text(request), conversation_context=history)
+        self._record('pre_llm', decision)
+        return request, decision
+
+    async def process_response(self, response, *, user_message='', context=None):
+        import json
+        from framework.inference import extract_response_text
+        from framework.inference.async_runtime import call_async_method
+        if not self.enabled:
+            return response, {'blocked': False}
+        response = await self.redaction.process_response(response)
+        artifact = (response.custom_outputs or {}).get('genie_result')
+        text = extract_response_text(response) + ('\n' + json.dumps(artifact, default=str) if artifact else '')
+        decision = await call_async_method(self.post_checks, 'acheck', 'check',
+            user_message, text, context)
+        self._record('post_llm', decision)
+        return response, decision
+
+
+class GuardrailMiddleware:
+    """Construct prompt-based guardrails, retaining explicit legacy YAML migration.
+
+    `policies` selects the new judge contract. Legacy pre_llm/post_llm configs
+    remain unchanged until their team supplies replacement judge prompts.
+    """
+
+    def __new__(cls, config, *, judge=None):
+        from .judge_middleware import JudgeGuardrailMiddleware
+        if 'policies' in config:
+            if 'pre_llm' in config or 'post_llm' in config:
+                raise ValueError('Do not mix legacy guardrails with input/output policies')
+            return JudgeGuardrailMiddleware(config, judge=judge)
+        if judge is not None:
+            raise ValueError('A judge requires guardrails.policies')
+        import warnings
+        if config.get('enabled', True) and ('pre_llm' in config or 'post_llm' in config):
+            warnings.warn('pre_llm/post_llm guardrails are deprecated; migrate to policies with input/output phases and judge prompts',
+                          DeprecationWarning, stacklevel=2)
+        return LegacyGuardrailMiddleware(config)

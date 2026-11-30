@@ -1,0 +1,24 @@
+{
+  "trace_id": "tr-c1e6739903d97d4f280c6260c0c7d509",
+  "state": "OK",
+  "native_usage": {
+    "input_tokens": 6214,
+    "output_tokens": 1733,
+    "total_tokens": 7947
+  },
+  "guardrail_span_count": 5,
+  "llm_spans": [
+    [
+      "guardrail_judge_model",
+      null
+    ],
+    [
+      "guardrail_judge_model",
+      null
+    ],
+    [
+      "guardrail_judge_model",
+      null
+    ]
+  ]
+}

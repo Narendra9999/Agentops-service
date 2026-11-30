@@ -1,0 +1,13 @@
+{
+  "gate_passed": true,
+  "quality_passed": true,
+  "guardrail_accuracy": 1.0,
+  "quality_scores": {
+    "cost_estimation_quality/mean": 4.666666666666667,
+    "platform_evidence/mean": 5.0,
+    "correctness/mean": 1.0,
+    "relevance_to_query/mean": 1.0,
+    "safety/mean": 1.0
+  },
+  "evaluation_id": "4c05b555-6920-4581-bda1-c1d4d7e9cd1b"
+}

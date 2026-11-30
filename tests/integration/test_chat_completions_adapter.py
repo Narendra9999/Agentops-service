@@ -121,7 +121,7 @@ def test_input_and_output_checks_apply_to_chat_targets():
         async def acheck(self,*a,**kw):
             calls.append(self.stage); return {'blocked':self.block,'message':'filtered'}
     m=AgentOPSMiddleware(CONFIG,Target());m.guardrails_enabled=True
-    m.pre_llm_guardrails=Guard('pre',True);m.post_llm_guardrails=Guard('post',False)
+    m.guardrail_middleware.pre_checks=Guard('pre',True);m.guardrail_middleware.post_checks=Guard('post',False)
     assert m.predict(request()).output[0].content[0]['text']=='filtered';assert calls==['pre']
-    calls.clear();m.pre_llm_guardrails=Guard('pre',False);m.post_llm_guardrails=Guard('post',True)
+    calls.clear();m.guardrail_middleware.pre_checks=Guard('pre',False);m.guardrail_middleware.post_checks=Guard('post',True)
     assert m.predict(request()).output[0].content[0]['text']=='filtered';assert calls==['pre','target','post']

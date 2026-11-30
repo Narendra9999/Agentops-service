@@ -104,8 +104,8 @@ def test_non_target_failures_are_classified_at_their_stage(stage):
         calls = []
         async def fail(*args, **kwargs):
             raise original
-        async def identity(value):
-            return value
+        async def identity(value, **kwargs):
+            return value, {"blocked": False}
         async def allowed(*args, **kwargs):
             return {'blocked': False}
         async def invoke(req, ctx):
@@ -116,9 +116,9 @@ def test_non_target_failures_are_classified_at_their_stage(stage):
             model.session_store.asave_full_session = fail
         else:
             model.guardrails_enabled = True
-            model.pre_llm_guardrails = SimpleNamespace(acheck=allowed)
-            model.post_llm_guardrails = SimpleNamespace(acheck=allowed)
-            model.guardrail_middleware = SimpleNamespace(
+            model.guardrail_middleware.pre_checks = SimpleNamespace(acheck=allowed)
+            model.guardrail_middleware.post_checks = SimpleNamespace(acheck=allowed)
+            model.guardrail_middleware = SimpleNamespace(enabled=True, buffers_output=False,
                 process_request=fail if stage == 'input_guardrails' else identity,
                 process_response=fail if stage == 'output_guardrails' else identity)
         # Client history avoids a database read; only the intended write is tested.

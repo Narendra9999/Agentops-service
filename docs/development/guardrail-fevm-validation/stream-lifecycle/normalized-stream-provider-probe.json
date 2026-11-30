@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "cleanup_duration": 0,
+    "creator_user_name": "narendra.merla@databricks.com",
+    "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+    "end_time": 1796067265292,
+    "execution_duration": 44000,
+    "job_id": 856710394774506,
+    "job_run_id": 1000414802155979,
+    "number_in_job": 645154783127840,
+    "run_id": 645154783127840,
+    "run_name": "provider_usage_probe",
+    "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/856710394774506/run/645154783127840",
+    "run_type": "SUBMIT_RUN",
+    "setup_duration": 4000,
+    "start_time": 1796067216533,
+    "state": {
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS",
+      "state_message": "",
+      "user_cancelled_or_timedout": false
+    },
+    "status": {
+      "state": "TERMINATED",
+      "termination_details": {
+        "code": "SUCCESS",
+        "message": "",
+        "type": "SUCCESS"
+      }
+    },
+    "tasks": [
+      {
+        "attempt_number": 0,
+        "cleanup_duration": 0,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+        "end_time": 1796067265292,
+        "environment_key": "validation",
+        "execution_duration": 44000,
+        "notebook_task": {
+          "notebook_path": "/Workspace/Users/narendra.merla@databricks.com/.bundle/agentops-guardrail-validation/fevm/files/tests/fevm/stream_usage_provider_probe",
+          "source": "WORKSPACE"
+        },
+        "run_id": 645154783127840,
+        "run_page_url": "https://fevm-classic-stable-naren.cloud.databricks.com/?o=7474644082064164#job/856710394774506/run/645154783127840",
+        "setup_duration": 4000,
+        "start_time": 1796067216533,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "message": "",
+            "type": "SUCCESS"
+          }
+        },
+        "task_key": "provider_usage_probe"
+      }
+    ]
+  },
+  "notebook_output": {
+    "result": "{\"raw_usage\": [{\"completion_tokens\": null, \"prompt_tokens\": 13, \"total_tokens\": null, \"completion_tokens_details\": null, \"prompt_tokens_details\": null, \"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 0}, {\"completion_tokens\": null, \"prompt_tokens\": 13, \"total_tokens\": null, \"completion_tokens_details\": null, \"prompt_tokens_details\": null, \"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 0}, {\"completion_tokens\": null, \"prompt_tokens\": 13, \"total_tokens\": null, \"completion_tokens_details\": null, \"prompt_tokens_details\": null, \"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 0}, {\"completion_tokens\": null, \"prompt_tokens\": 13, \"total_tokens\": null, \"completion_tokens_details\": null, \"prompt_tokens_details\": null, \"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 0}, {\"completion_tokens\": 17, \"prompt_tokens\": 13, \"total_tokens\": 30, \"completion_tokens_details\": null, \"prompt_tokens_details\": null, \"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 0}], \"langchain_usage_chunks\": [{\"input_tokens\": 13, \"output_tokens\": 17, \"total_tokens\": 30}], \"text\": \"Hello! I hope you're having a wonderful day! \\ud83d\\ude0a\"}",
+    "truncated": false
+  }
+}

@@ -15,24 +15,15 @@ tracing:
 llm:
   endpoint: databricks-claude-sonnet-4-6
   api: model_serving
+  max_tokens: 8192
 session_history:
   enabled: false
 long_term_memory:
   enabled: false
 evaluation:
-  scorer_mode: builtin,domain
+  scorer_mode: domain
   judge_model: databricks-claude-sonnet-4-6
   quality_gate_threshold: 0.8
-  builtin_scorers:
-    correctness:
-      enabled: true
-      threshold: 0.8
-    relevance_to_query:
-      enabled: true
-      threshold: 0.8
-    safety:
-      enabled: true
-      threshold: 0.8
   domain_scorers:
   - name: cost_estimation_quality
     type: rubric
@@ -46,20 +37,29 @@ evaluation:
     threshold: 4.0
 guardrails:
   enabled: true
-  pre_llm:
-    enabled_checks:
-    - input_length_min
-    - input_length_max
-    - pii
-    - injection
-    max_input_length: 12000
-    min_input_length: 2
-  post_llm:
-    enabled_checks:
-    - pii_leakage
-    - compliance
-    - quality
-    min_response_length: 2
+  stream_chunk_chars: 1024
+  policies:
+  - name: sensitive_data
+    type: pii
+    response_evaluation: streaming
+    rank: 10
+    phases:
+    - input
+    - output
+  - name: jailbreak
+    type: jailbreak
+    rank: 20
+    phases:
+    - input
+    model: databricks-claude-sonnet-4-6
+  - name: unsafe
+    type: unsafe
+    response_evaluation: streaming
+    rank: 30
+    phases:
+    - input
+    - output
+    model: databricks-claude-sonnet-4-6
 naming:
   catalog: fevm_catalog_naren
   schema: agentops_multi

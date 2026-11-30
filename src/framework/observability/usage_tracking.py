@@ -70,10 +70,16 @@ def emit_standard_trace_metrics(
             total_prompt = total_completion = total_reasoning = total_cached = total_tokens = 0
             total_cost = 0.0
             llm_requests = 0
+            by_category = {}
             for usage in token_history:
                 if hasattr(usage, "to_dict"):
                     usage = usage.to_dict()
                 if isinstance(usage, dict):
+                    category = usage.get("usage_category", "agent")
+                    bucket = by_category.setdefault(category, {"prompt": 0, "completion": 0, "total": 0, "requests": 0, "cost": 0.0})
+                    for target, source in (("prompt", "prompt_tokens"), ("completion", "completion_tokens"), ("total", "total_tokens"), ("requests", "requests")):
+                        bucket[target] += int(usage.get(source, 1 if source == "requests" else 0) or 0)
+                    bucket["cost"] += float(usage.get("total_cost_usd", usage.get("cost_usd", 0.0)) or 0.0)
                     total_prompt += int(usage.get("prompt_tokens", 0) or 0)
                     total_completion += int(usage.get("completion_tokens", 0) or 0)
                     total_reasoning += int(usage.get("reasoning_tokens", usage.get("thinking_tokens", 0)) or 0)
@@ -89,6 +95,11 @@ def emit_standard_trace_metrics(
                 "agentops.cost_usd": f"{total_cost:.6f}",
                 "agentops.llm_requests": str(llm_requests),
             })
+            for category, counts in by_category.items():
+                for field in ("prompt", "completion", "total"):
+                    trace_tags[f"agentops.tokens.{category}.{field}"] = str(counts[field])
+                trace_tags[f"agentops.llm_requests.{category}"] = str(counts["requests"])
+                trace_tags[f"agentops.cost.{category}_usd"] = f'{counts["cost"]:.6f}'
             if total_reasoning > 0:
                 trace_tags["agentops.tokens.reasoning"] = str(total_reasoning)
             if total_cached > 0:
@@ -110,7 +121,7 @@ def emit_standard_trace_metrics(
 
 
 
-def record_usage(usages, request_context, model_name=""):
+def record_usage(usages, request_context, model_name="", *, category="agent"):
     """Normalize and record one batch of model-call usage exactly once."""
     if request_context is None:
         return False
@@ -134,18 +145,19 @@ def record_usage(usages, request_context, model_name=""):
     else:
         summary = {key: sum(record[key] for record in records) for key in records[0]}
         summary.update(requests=len(records), total_cost_usd=0.0)
+    summary["usage_category"] = category
     request_context.setdefault("token_usage_history", []).append(summary)
     return True
 
 
-def record_response_usage(response, request_context=None, model_name="", *, span=None):
+def record_response_usage(response, request_context=None, model_name="", *, span=None, category="agent"):
     """Account once; optionally export native metrics on the owning model-call span.
 
     Never pass a request/agent aggregate span here. Customer framework model spans
     remain owned by their existing instrumentation.
     """
     usage = response_usage(response)
-    recorded = record_usage([usage], request_context, model_name)
+    recorded = record_usage([usage], request_context, model_name, category=category)
     rates = ({model_name: TokenTracker(model_name=model_name).pricing_per_million()}
              if TokenTracker is not None and usage is not None else {})
     export_native_model_usage(span, usage=usage, model_name=model_name, rates_by_model=rates)
@@ -219,10 +231,26 @@ class _TargetUsageCapture(_UsageCaptureCallback):
     def __init__(self):
         super().__init__()
         self.records = []
+        self.started = set()
+        self.accounted = set()
+        self.finished = set()
         self.lock = threading.Lock()
+
+    def on_chat_model_start(self, serialized, messages, *, run_id, **kwargs):
+        with self.lock:
+            self.started.add(run_id)
+
+    def on_llm_start(self, serialized, prompts, *, run_id, **kwargs):
+        with self.lock:
+            self.started.add(run_id)
 
     def on_llm_end(self, response, **kwargs):
         with self.lock:
+            run_id = kwargs.get("run_id")
+            if run_id is not None:
+                if run_id in self.finished:
+                    return
+                self.finished.add(run_id)
             before = len(self.usages)
             super().on_llm_end(response, **kwargs)
             if len(self.usages) == before:
@@ -234,6 +262,8 @@ class _TargetUsageCapture(_UsageCaptureCallback):
                     metadata = as_dict(getattr(getattr(generation, "message", None), "response_metadata", None))
                     model = model or metadata.get("model_name") or metadata.get("model")
             self.records.append((model, self.usages[-1]))
+            if run_id is not None:
+                self.accounted.add(run_id)
 
 
 @contextmanager
@@ -265,6 +295,11 @@ def capture_target_usage(state, config):
         _target_usage_callback.reset(token)
         for model, usage in capture.records:
             record_usage([usage], state, model or (config.get("llm") or {}).get("endpoint", ""))
+        missing = len(capture.started - capture.accounted)
+        state.setdefault("usage_tags", {}).update({
+            "agentops.usage.status": "partial" if missing or state.get("usage_tags", {}).get("agentops.usage.status") == "partial" else "complete",
+            "agentops.usage.missing_local_model_calls": str(missing),
+        })
         if capture.records:
             state.setdefault("usage_tags", {}).update({
                 "agentops.usage.source": "provider_reported",

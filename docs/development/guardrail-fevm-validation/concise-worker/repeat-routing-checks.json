@@ -1,0 +1,24 @@
+[
+  {
+    "trace_id": "tr-fbb16a079c529b37c154f77eceab4e55",
+    "state": "OK",
+    "workers": [
+      {
+        "name": "platform_engineering",
+        "status": "SpanStatus(status_code=<SpanStatusCode.OK: 'OK'>, description='')",
+        "output_words": 529
+      }
+    ]
+  },
+  {
+    "trace_id": "tr-37f21fc7fdeee62d96bcd505e37af223",
+    "state": "OK",
+    "workers": [
+      {
+        "name": "cost_intelligence",
+        "status": "SpanStatus(status_code=<SpanStatusCode.OK: 'OK'>, description='')",
+        "output_words": 307
+      }
+    ]
+  }
+]

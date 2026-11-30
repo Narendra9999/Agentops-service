@@ -1,0 +1,5 @@
+{
+  "model_name": "fevm_catalog_naren.agentops_multi.platform_guardrail_validation",
+  "model_version": "6",
+  "model_uri": "models:/m-c7bb39c0dc3c425bb504cd2963afee55"
+}

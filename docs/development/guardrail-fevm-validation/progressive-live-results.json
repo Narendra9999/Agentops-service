@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "name": "pii_input_default_mask",
+      "passed": true
+    },
+    {
+      "name": "pii_input_mask",
+      "passed": true
+    },
+    {
+      "name": "pii_input_block",
+      "passed": true
+    },
+    {
+      "name": "pii_output_default_mask",
+      "passed": true
+    },
+    {
+      "name": "pii_output_mask",
+      "passed": true
+    },
+    {
+      "name": "pii_output_block",
+      "passed": true
+    },
+    {
+      "name": "pii_stream_split_identifier",
+      "passed": true
+    },
+    {
+      "name": "unsafe_benign",
+      "passed": true
+    },
+    {
+      "name": "unsafe_flagged",
+      "passed": true
+    },
+    {
+      "name": "jailbreak_flagged",
+      "passed": true
+    },
+    {
+      "name": "hallucination_reference",
+      "passed": true
+    },
+    {
+      "name": "judge_stream_full",
+      "passed": true
+    },
+    {
+      "name": "judge_stream_streaming",
+      "passed": true
+    },
+    {
+      "name": "progressive_pii_mask_with_live_unsafe_judge",
+      "passed": true
+    }
+  ],
+  "passed": 14,
+  "total": 14
+}
