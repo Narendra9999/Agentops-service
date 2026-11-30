@@ -89,9 +89,11 @@ scripts as production requirements.
 - [x] Local integration regression: 324 passed.
 - [x] FEVM regression `85842122491322`: 323 integration and 131 unit tests passed before the additional wrapped cancellation case.
 - [x] Historical version-7 pipeline `605434830184749` and all six direct endpoint checks passed; this does not validate version 8.
-- [ ] Final FEVM regression `184285188129475`: result not verified in this commit.
-- [ ] Version-8 pipeline `568144470597692`: registration and pre-deployment evaluation succeeded; deployment and endpoint checks remain unverified in this commit.
-- [ ] Actual HTTP-disconnect cleanup and native streamed-span/token comparison: pending deployed-endpoint verification.
+- [x] Final FEVM regression `184285188129475`: SUCCESS.
+- [x] Version-8 pipeline `568144470597692`: all six stages succeeded. Endpoint READY/NOT_UPDATING, version 8 serves 100%; all six direct endpoint cases passed.
+- [x] Native streamed-span/token reconciliation: both long-stream traces matched agent, guardrail and aggregate counts exactly; no missing model spans. See [evidence](stream-lifecycle/native-span-reconciliation.json).
+- [ ] Actual HTTP-disconnect cleanup: pending deployed-endpoint verification.
+- [ ] Custom production approval policy: configured/tested locally, not yet deployed in version 8.
 
 Natural final-item completion evaluates and flushes the remainder. A **500 ms
 pause flush is not implemented**. Raw EOF without a terminal item fails closed.

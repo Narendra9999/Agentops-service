@@ -40,8 +40,8 @@ costs are not made visible by enabling supervisor stream usage. The scope remain
 - Initial FEVM cleanup validation: run `123417240514371`, 318 integration and 131 unit tests passed, including both previously failing cancellation cases.
 - Raw provider probe: one call reported 13 input + 17 output = 30 total tokens, while uncorrected databricks-langchain emitted that usage twice. With compatibility enabled, its emitted usage summed to exactly 30.
 - Latest local integration suite with the two-block change: 324 passed.
-- Final FEVM regression run: `184285188129475` (pending verification in this commit). Corrected earlier run `85842122491322` passed 323 integration and 131 unit tests.
-- AgentOPS rollout run: `568144470597692` (pending final result).
+- Final FEVM regression run: `184285188129475`: SUCCESS. Corrected earlier run `85842122491322` passed 323 integration and 131 unit tests.
+- AgentOPS rollout run: `568144470597692`: SUCCESS, all six stages. Version 8 READY/NOT_UPDATING with 100% traffic; all six direct endpoint cases passed.
 - Superseded rollout `377380438852492` was cancelled before deployment after the requested switch from cumulative checks to two-block checks.
 
 ## Cancellation boundaries
@@ -57,3 +57,26 @@ check from deterministic iterator-close tests.
 
 Natural final-item completion evaluates and flushes the remainder. No 500 ms pause
 flush is implemented. Raw EOF without a terminal item fails closed.
+
+## Independent native-span reconciliation (2026-11-30)
+
+Both completed progressive streams passed. Read native `mlflow.chat.tokenUsage`
+on LLM/CHAT_MODEL spans, categorize `guardrail_judge_model` separately, and
+compare input/output/total tokens plus call counts against response tags.
+No parent AGENT aggregates or remote-worker internals are included.
+
+| Trace | Agent tokens (3 calls) | Guardrail tokens | Aggregate tokens |
+|---|---:|---:|---:|
+| `tr-482aa3baaba8c7c6f89af17c13dd7357` | 11,734 | 9,183 (11 calls) | 20,917 |
+| `tr-d305c46ff16f534c588dfacf3ead7c73` | 13,763 | 11,083 (13 calls) | 24,846 |
+
+All supervisor spans contained usage. Input/output totals and request counts
+matched exactly, not just aggregate arithmetic. Output judge evaluation windows
+remained approximately 1–2.1K characters. This validates observed local token
+accounting, not billed costs, remote worker totals, HTTP disconnect behavior or
+the subsequently added custom approval policy.
+
+[Machine-readable evidence](stream-lifecycle/native-span-reconciliation.json).
+Reproduce with `tests/fevm/native_span_reconciliation.py`, an explicitly selected
+profile, saved endpoint case results, and an output path. Trace retention and
+workspace permissions affect availability.

@@ -1,0 +1,448 @@
+[
+  {
+    "case": "progressive_mask",
+    "trace_id": "tr-482aa3baaba8c7c6f89af17c13dd7357",
+    "passed": true,
+    "checks": {
+      "agent.prompt": true,
+      "agent.completion": true,
+      "agent.total": true,
+      "agent.requests": true,
+      "guardrail.prompt": true,
+      "guardrail.completion": true,
+      "guardrail.total": true,
+      "guardrail.requests": true,
+      "aggregate.prompt": true,
+      "aggregate.completion": true,
+      "aggregate.total": true,
+      "no_missing_model_spans": true,
+      "expected_supervisor_calls": true,
+      "unique_model_span_ids": true
+    },
+    "totals": {
+      "agent": {
+        "prompt": 6945,
+        "completion": 4789,
+        "total": 11734,
+        "requests": 3
+      },
+      "guardrail": {
+        "prompt": 9063,
+        "completion": 120,
+        "total": 9183,
+        "requests": 11
+      }
+    },
+    "model_spans": [
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "4ff9302af78f43bd",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 501,
+          "output_tokens": 17,
+          "total_tokens": 518,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "8c81f160f171e41b",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 397,
+          "output_tokens": 22,
+          "total_tokens": 419,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "ChatDatabricks",
+        "span_id": "6f07d8083471dc31",
+        "category": "agent",
+        "usage": {
+          "input_tokens": 990,
+          "output_tokens": 131,
+          "total_tokens": 1121
+        }
+      },
+      {
+        "name": "ChatDatabricks",
+        "span_id": "f3d521c51523594d",
+        "category": "agent",
+        "usage": {
+          "input_tokens": 2296,
+          "output_tokens": 2238,
+          "total_tokens": 4534
+        }
+      },
+      {
+        "name": "ChatDatabricks",
+        "span_id": "3bb452cac725e2c3",
+        "category": "agent",
+        "usage": {
+          "input_tokens": 3659,
+          "output_tokens": 2420,
+          "total_tokens": 6079
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "8f2ed53c72395704",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 607,
+          "output_tokens": 9,
+          "total_tokens": 616,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "7cf35d1b141e0a24",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 944,
+          "output_tokens": 9,
+          "total_tokens": 953,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "2a05084615217ef2",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 969,
+          "output_tokens": 9,
+          "total_tokens": 978,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "996a3fe0673823e0",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 933,
+          "output_tokens": 9,
+          "total_tokens": 942,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "f714e35758d6ba8c",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 945,
+          "output_tokens": 9,
+          "total_tokens": 954,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "33eda9eaa4e89e9c",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 939,
+          "output_tokens": 9,
+          "total_tokens": 948,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "569365fc842b0e6b",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 951,
+          "output_tokens": 9,
+          "total_tokens": 960,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "0e53128baf077dbd",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 974,
+          "output_tokens": 9,
+          "total_tokens": 983,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "9d0d7cd7fc63b527",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 903,
+          "output_tokens": 9,
+          "total_tokens": 912,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      }
+    ],
+    "output_judge_evaluation_chars": [
+      1038,
+      2083,
+      2069,
+      2054,
+      2070,
+      2067,
+      2071,
+      2078,
+      1741
+    ]
+  },
+  {
+    "case": "progressive_mask_repeat",
+    "trace_id": "tr-d305c46ff16f534c588dfacf3ead7c73",
+    "passed": true,
+    "checks": {
+      "agent.prompt": true,
+      "agent.completion": true,
+      "agent.total": true,
+      "agent.requests": true,
+      "guardrail.prompt": true,
+      "guardrail.completion": true,
+      "guardrail.total": true,
+      "guardrail.requests": true,
+      "aggregate.prompt": true,
+      "aggregate.completion": true,
+      "aggregate.total": true,
+      "no_missing_model_spans": true,
+      "expected_supervisor_calls": true,
+      "unique_model_span_ids": true
+    },
+    "totals": {
+      "agent": {
+        "prompt": 8010,
+        "completion": 5753,
+        "total": 13763,
+        "requests": 3
+      },
+      "guardrail": {
+        "prompt": 10935,
+        "completion": 148,
+        "total": 11083,
+        "requests": 13
+      }
+    },
+    "model_spans": [
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "31c00a5bcb846119",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 501,
+          "output_tokens": 17,
+          "total_tokens": 518,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "079cfbf333a78d9b",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 397,
+          "output_tokens": 22,
+          "total_tokens": 419,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "ChatDatabricks",
+        "span_id": "1a74bbae24bcab2d",
+        "category": "agent",
+        "usage": {
+          "input_tokens": 990,
+          "output_tokens": 131,
+          "total_tokens": 1121
+        }
+      },
+      {
+        "name": "ChatDatabricks",
+        "span_id": "d14633d7dbe28d1d",
+        "category": "agent",
+        "usage": {
+          "input_tokens": 2610,
+          "output_tokens": 2675,
+          "total_tokens": 5285
+        }
+      },
+      {
+        "name": "ChatDatabricks",
+        "span_id": "4ee2c8e8db0ce3ce",
+        "category": "agent",
+        "usage": {
+          "input_tokens": 4410,
+          "output_tokens": 2947,
+          "total_tokens": 7357
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "526e40cf4aba4622",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 643,
+          "output_tokens": 14,
+          "total_tokens": 657,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "ac51b31422d4c633",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 921,
+          "output_tokens": 14,
+          "total_tokens": 935,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "d37b18e0bd7eb17e",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 921,
+          "output_tokens": 9,
+          "total_tokens": 930,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "9184deda197a6dfb",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 928,
+          "output_tokens": 9,
+          "total_tokens": 937,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "28d74d005153f6d7",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 933,
+          "output_tokens": 9,
+          "total_tokens": 942,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "e1a30469b8109384",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 954,
+          "output_tokens": 9,
+          "total_tokens": 963,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "3bb64d972f2d5c59",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 950,
+          "output_tokens": 9,
+          "total_tokens": 959,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "0f907067677d1db6",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 937,
+          "output_tokens": 9,
+          "total_tokens": 946,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "b56471cbdebf5d89",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 955,
+          "output_tokens": 9,
+          "total_tokens": 964,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "c524be5b009a6891",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 1005,
+          "output_tokens": 9,
+          "total_tokens": 1014,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "name": "guardrail_judge_model",
+        "span_id": "4d026f511be1e97f",
+        "category": "guardrail",
+        "usage": {
+          "input_tokens": 890,
+          "output_tokens": 9,
+          "total_tokens": 899,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0
+        }
+      }
+    ],
+    "output_judge_evaluation_chars": [
+      1024,
+      2051,
+      2064,
+      2071,
+      2093,
+      2091,
+      2082,
+      2088,
+      2065,
+      2058,
+      1852
+    ]
+  }
+]
