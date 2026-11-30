@@ -1,11 +1,94 @@
-# AgentOPS user manual
+# AgentOPS customer integration guide
 
-Reference branch: `feat/platform-intelligence-supervisor`. Updated 2026-11-30.
-This guide describes the nonsplit `config.yaml` implementation. Team-specific
-settings are distinguished from shared framework controls. An option in a team
-agent is not automatically understood by every other agent.
+A practical guide for teams integrating single agents and supervisors with
+AgentOPS on Databricks. Use it to prepare your implementation, configure shared
+controls, deploy through the pipeline and validate the serving contract.
+
+AgentOPS settings and team-owned agent settings share one `config.yaml`; their
+responsibilities are identified throughout this guide.
+
+## Who this guide is for
+
+Agent developers integrating an existing implementation, platform engineers
+configuring deployment and authentication, and reviewers selecting guardrails,
+evaluation criteria and operational controls.
+
+## Integration at a glance
+
+1. **Prepare your agent.** Provide a target class with `predict` and optionally
+   `predict_stream`, or supported async equivalents. Select Responses or Chat
+   Completions as the target protocol. Keep your orchestration and tools intact.
+2. **Create your team directory.** Add the implementation, one `config.yaml`,
+   dependencies and any prompts or other required assets.
+3. **Configure AgentOPS.** Select target loading, resources/authentication,
+   guardrails, tracing, history and evaluation controls.
+4. **Provide quality evidence.** Add team fixtures and YAML domain scorers with
+   explicit success criteria.
+5. **Deploy through the shared pipeline.** Register, evaluate, deploy, smoke-test
+   and run post-deployment evaluation.
+6. **Validate the deployed contract.** Check responses, streaming, policy decisions,
+   trace usage and permissions before directing application traffic to the agent.
+
+Your team owns agent behavior and downstream tools. AgentOPS owns the outer
+serving lifecycle and the controls configured around it. You do not need to
+rebuild your graph or inherit a framework base class.
+
+## Before you start
+
+| Prepare | Why it is needed |
+|---|---|
+| Workspace, catalog/schema and serving endpoint names | Define where the registered model and deployment live |
+| Deployment identity and CI authentication | Authorize registration and deployment operations |
+| Runtime access to model, Genie, SQL and other dependencies | Deployment credentials alone do not establish downstream runtime permissions |
+| A target class and dependency list | Let the shared model loader instantiate your implementation |
+| Input/output examples and representative evaluation fixtures | Validate the agent's actual contract and quality |
+| Policy owner and accessible judge endpoint, when using LLM checks | Define guardrail behavior and evaluation responsibility |
+
+Do not place plaintext credentials in team configuration. Use your organization's
+approved secret and identity configuration. Decide whether runtime dependencies
+use supported resource authentication, delegated-user access or another approved
+credential method.
+
+## Minimal integration configuration
+
+```yaml
+agent:
+  name: my_agent
+  version: 1.0.0
+inference:
+  target_module: my_agent
+  target_class: MyAgent
+  target_protocol: responses
+naming:
+  catalog: <catalog>
+  schema: <schema>
+  agent_endpoint: <serving-endpoint>
+model:
+  resources:
+    - type: serving_endpoint
+      name: <downstream-model-endpoint>
+session_history:
+  enabled: false
+long_term_memory:
+  enabled: false
+guardrails:
+  enabled: false
+  policies: []
+```
+
+This example defines the loading contract and resource binding. Add your selected
+bundle's required pipeline values and your own dependencies, policies, scorers
+and fixtures before deployment. It is not a production policy recommendation.
+`target_module: my_agent` selects `agent/my_agent.py`; that module must expose
+`MyAgent` with a constructor supported by the loader. Optional `load_context`
+receives packaged configuration/artifacts. If your agent already loads its own
+context, a second forwarding `Agent.py` is unnecessary with an explicit target.
 
 ## Contents
+
+- [Integration at a glance](#integration-at-a-glance)
+- [Before you start](#before-you-start)
+- [Minimal integration configuration](#minimal-integration-configuration)
 
 - [Architecture](#architecture)
 - [Capabilities and ownership](#capabilities-and-ownership)
@@ -21,36 +104,15 @@ supervisor as targets of the same middleware. Teams retain their orchestration,
 model clients, tools and worker implementations. AgentOPS does not construct a
 supervisor graph or require a particular orchestration library.
 
-```mermaid
-flowchart TB
-  subgraph Build[Registration and deployment]
-    C[Team YAML, agent code, prompts, scorers, fixtures] --> R[Shared RegisterModel]
-    R --> M[MLflow model: CostTrackingResponsesModel]
-    M --> E[Pre-deployment evaluation]
-    E --> D[DeployAgent]
-    D --> V[Smoke test and post-deployment evaluation]
-  end
-  subgraph Runtime[Serving runtime]
-    U[App / Playground / API caller] --> S[Databricks Model Serving]
-    S --> W[CostTrackingResponsesModel]
-    W --> A[AgentOPSMiddleware and protocol adapter]
-    A --> L[Shared request lifecycle]
-    L --> G[Input and output guardrails]
-    L --> H[Optional history and memory]
-    L --> T[Team target agent]
-    T --> P[Team models, tools and remote workers]
-    L --> O[Tracing, usage, cost estimates and persistence]
-    L --> OUT[ResponsesAgent response or stream events]
-    OUT --> U
-  end
-  M -. packaged wrapper .-> W
-  classDef framework fill:#dbeafe,stroke:#2563eb,color:#111827
-  classDef team fill:#dcfce7,stroke:#16a34a,color:#111827
-  classDef infra fill:#fef3c7,stroke:#d97706,color:#111827
-  class R,M,A,W,L,G,H,O,E,D,V framework
-  class C,T,P team
-  class S,U,OUT infra
-```
+![AgentOPS ownership and runtime architecture](assets/architecture.svg)
+
+*Blue: shared AgentOPS controls. Green: team implementation. Amber: platform services.*
+
+### Deployment lifecycle
+
+![Shared deployment lifecycle](assets/deployment.svg)
+
+*Teams supply code and configuration; shared stages validate and deploy the agent.*
 
 The MLflow entry point is `src/framework/inference/cost_tracking_model.py`.
 Its `load_context()` resolves and constructs the team target, invokes the target's
@@ -86,78 +148,15 @@ public results and errors instead.
 
 ### Nonstreaming
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant U as Caller
-  participant S as MLflow serving loader
-  participant W as CostTrackingResponsesModel
-  participant M as AgentOPSMiddleware / AgentOPSBase
-  participant G as GuardrailMiddleware
-  participant T as Team target adapter
-  participant P as Persistence / MLflow
-  U->>S: Responses request
-  S->>W: predict(request)
-  W->>W: run_sync(apredict(request))
-  W->>M: execute(request, invoke=adapter.invoke)
-  M->>M: RequestContext.scope(), identity, history/memory
-  M->>G: process_request(request, context)
-  alt Input blocked or judge unavailable
-    G-->>M: blocked decision
-    M-->>W: blocked response and decision metadata
-  else Input allowed / masked
-    G-->>M: checked request
-    M->>T: adapter.invoke(request, context)
-    T->>T: Target predict/apredict or supported raw hook
-    T-->>M: normalized ResponsesAgentResponse
-    M->>G: process_response(response, context)
-    G-->>M: checked response / block
-    M->>P: Usage/cost, trace tags, history persistence
-    M-->>W: final response and custom_outputs
-  end
-  W-->>S: ResponsesAgentResponse
-  S-->>U: JSON output array
-```
+![Standard request and response sequence](assets/request-sequence.svg)
+
+*An input block ends processing before target invocation. Output blocks replace the answer before release.*
 
 ### Streaming
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant U as Caller
-  participant S as MLflow serving loader
-  participant W as CostTrackingResponsesModel
-  participant M as Shared middleware lifecycle
-  participant G as Output guardrails
-  participant T as Target adapter / team stream
-  participant P as Usage / persistence / tracing
-  U->>S: stream=true
-  S->>W: iterate predict_stream(request)
-  W->>W: iterate_async_sync(apredict_stream)
-  W->>M: execute_stream(invoke, stream)
-  M->>M: Request scope, history/memory, input guardrails
-  alt Input allowed
-    M->>T: adapter.stream(request, context)
-    loop Target events
-      T-->>M: public text delta / terminal item
-      alt Incremental output policies compatible
-        M->>G: process_stream(events)
-        G->>G: Judge previous + current block; retain PII tail
-        G-->>U: approved/masked delta through wrapper and loader
-      else Full-response checks / buffering required
-        M->>M: retain output until complete
-      end
-    end
-    M->>G: complete remaining checks / validate terminal text
-    M->>P: finalize usage, metadata and persistence
-    M-->>W: terminal output item with final custom_outputs
-    W-->>S: ResponsesAgentStreamEvent
-    S-->>U: final checked event
-  else Input blocked
-    M-->>U: blocked terminal output through wrapper and loader
-  end
-  Note over M,T: Owned iterator close unwinds resources; HTTP disconnect propagation is a separate transport check
-```
+![Streaming request and response sequence](assets/stream-sequence.svg)
+
+*Only approved text is released. Terminal metadata is sent after accounting and persistence finalize.*
 
 `iterate_async_sync` exposes an async stream to MLflow's synchronous iterator
 interface. Blocking target generators use `iterate_blocking` to run off the
@@ -190,8 +189,6 @@ src/teams/my-agent/
     └── databricks.yml                  # team bundle invoking shared pipeline
 ```
 
-The concrete working example is
-[`platform-intelligence-supervisor`](../../src/teams/platform-intelligence-supervisor).
 `workers/`, prompts and scorers are optional when unused. Do not copy unrelated
 workers or framework deployment/evaluation implementations into the agent.
 
@@ -421,7 +418,7 @@ Pass stable `custom_inputs.thread_id` (or `session_id`) for sessions and trusted
 identity; the authenticated App must authorize history access. Configure the
 Lakebase destination when enabling memory. Automatic store-backed recall is
 not the same as a team agent explicitly curating a file-style tool workspace.
-The current supervisor disables shared history and long-term memory. Setting
+The sample supervisor disables shared history and long-term memory. Setting
 false does not mean an external App's history is deleted or configured here.
 
 ### Registration, resources, assets and dependencies
@@ -474,7 +471,7 @@ routing configuration. Scale-to-zero can introduce cold-start delay.
 The team bundle invokes shared stages: vector-search setup (skip when unnecessary),
 registration, pre-deployment evaluation, deployment, smoke test, post-deployment
 evaluation. Bundle job/task/environment settings follow the Databricks bundle
-schema, not runtime `config.yaml`. The supervisor example includes catalog,
+schema, not runtime `config.yaml`. A supervisor deployment typically includes catalog,
 schema, audit_schema, agent_name, team_name, environment, agent_endpoint,
 vs_endpoint, vs_index, evaluation table parameters, vector-search skip flags and
 UC tracing control. Review `deployment/databricks.yml` for their selected defaults,
@@ -485,7 +482,7 @@ automatically available inside model serving. Bundle `run_as` sets job execution
 identity; it does not alone supply every runtime dependency credential. Prefer
 supported declared-resource authentication and OBO where appropriate; runtime
 OAuth client ID/secret is a distinct fallback requiring deliberate configuration.
-Do not copy FEVM host/resource IDs or secret scopes to a customer workspace.
+Use your own workspace URL, resource identifiers and approved secret references.
 
 ### Team-owned settings and optional default-agent controls
 
@@ -510,10 +507,9 @@ The supplied default single agent also consumes `system_prompt`,
 adding them does not modify arbitrary team targets. Team resolution also supports
 `vector_search.primary` and `vector_search.indexes` for primary resource selection.
 
-Observer/context-signing settings from older supervisor implementations are not
-requirements of this clean supervisor. Configure them only if code consuming
-them is actually present. A signing key authenticates App-supplied context; it
-is not interchangeable with an unkeyed user hash or deployment authentication.
+Team-specific observer or context-signing settings apply only when the target
+implementation consumes them. A signing key authenticates App-supplied context;
+it is not interchangeable with an unkeyed user hash or deployment authentication.
 
 ## Operating and validating an agent
 
@@ -532,18 +528,9 @@ is not interchangeable with an unkeyed user hash or deployment authentication.
    A generator-close regression alone does not prove a client disconnect stops
    platform execution. Inspect cleanup traces and incomplete persistence behavior.
 
-On 2026-11-30, two version-8 FEVM progressive traces passed independent native
-span reconciliation: all three supervisor spans and every judge span matched
-reported input/output/total counts and request counts. Evidence:
-[native span reconciliation](../development/guardrail-fevm-validation/stream-lifecycle/native-span-reconciliation.json).
-This does not verify billing, remote worker usage, HTTP disconnects or the newly
-added custom approval policy's live classification. That custom policy is in the
-branch but not in the tested version-8 deployment.
-
-For deeper contracts see [request lifecycle](../development/agentops-request-lifecycle.md),
-[onboarding](../development/agent-onboarding.md),
-[guardrail guide](../development/llm-guardrails.md), and the
-[customer migration checklist](../development/guardrail-fevm-validation/customer-migration-checklist.md).
+Record validation results for your own deployment. A successful integration
+requires evidence from the deployed agent, not only local mocks or a successful
+model-registration step. Confirm every policy and integration you intend to use.
 
 ### Environment variables and request metadata
 
@@ -577,7 +564,7 @@ For deeper contracts see [request lifecycle](../development/agentops-request-lif
 | Session persistence | `src/framework/session/session_store.py` |
 | Pipeline lifecycle | `src/agent_development/agent/notebooks/RegisterModel.py`, shared evaluation/deployment notebooks and selected bundle |
 
-The active schema is intentionally nonsplit. Legacy implementations and bundle
+Agent and framework settings use one configuration file. Older implementations and bundle
 variables may expose additional controls; use their source/defaults rather than
 assuming they are equivalent runtime policies. This reference covers the current
 shared configuration surfaces and the clean supervisor's consumed settings.

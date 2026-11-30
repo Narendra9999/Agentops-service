@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="755" viewBox="0 0 920 755">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#48627A"/></marker></defs>
+<rect width="920" height="755" fill="white"/>
+<rect x="8" y="12" width="154" height="44" rx="8" fill="#FFF3D6" stroke="#9AB0C5"/>
+<text x="85" y="39" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#16324F">Caller</text>
+<line x1="85" y1="60" x2="85" y2="737" stroke="#B7C5D1" stroke-dasharray="5,5"/>
+<rect x="253" y="12" width="154" height="44" rx="8" fill="#EAF2FC" stroke="#9AB0C5"/>
+<text x="330" y="39" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#16324F">AgentOPS</text>
+<line x1="330" y1="60" x2="330" y2="737" stroke="#B7C5D1" stroke-dasharray="5,5"/>
+<rect x="503" y="12" width="154" height="44" rx="8" fill="#EAF2FC" stroke="#9AB0C5"/>
+<text x="580" y="39" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#16324F">Guardrails</text>
+<line x1="580" y1="60" x2="580" y2="737" stroke="#B7C5D1" stroke-dasharray="5,5"/>
+<rect x="753" y="12" width="154" height="44" rx="8" fill="#E8F5EA" stroke="#9AB0C5"/>
+<text x="830" y="39" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#16324F">Your agent</text>
+<line x1="830" y1="60" x2="830" y2="737" stroke="#B7C5D1" stroke-dasharray="5,5"/>
+<line x1="85" y1="118" x2="330" y2="118" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="207.5" y="104" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">1  Send request</text>
+<rect x="192" y="147" width="276" height="42" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+<text x="330" y="173" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#334155">2  Create request scope; load context</text>
+<line x1="330" y1="246" x2="580" y2="246" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="455.0" y="232" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">3  Check input</text>
+<line x1="580" y1="310" x2="330" y2="310" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="455.0" y="296" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">4  Allow / mask or block</text>
+<line x1="330" y1="374" x2="830" y2="374" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="580.0" y="360" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">5  Invoke target agent</text>
+<line x1="830" y1="438" x2="330" y2="438" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="580.0" y="424" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">6  Return completed answer</text>
+<line x1="330" y1="502" x2="580" y2="502" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="455.0" y="488" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">7  Check output</text>
+<line x1="580" y1="566" x2="330" y2="566" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="455.0" y="552" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">8  Approve / redact or block</text>
+<rect x="192" y="595" width="276" height="42" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+<text x="330" y="621" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#334155">9  Finalize usage, cost and history</text>
+<line x1="330" y1="694" x2="85" y2="694" stroke="#48627A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="207.5" y="680" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#16324F">10  Return checked response + metadata</text>
+</svg>

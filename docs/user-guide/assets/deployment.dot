@@ -1,0 +1,15 @@
+digraph G { rankdir=TB; graph [bgcolor="white",pad="0.22",nodesep="0.32",ranksep="0.40",fontname="Helvetica",fontsize=12]; node [shape=box,style="rounded,filled",fontname="Helvetica",fontsize=12,margin="0.18,0.14",color="#93B4DA",fillcolor="#EAF2FC",fontcolor="#16324F"]; edge [color="#64748B",arrowsize=0.7,penwidth=1.3];
+source [label="Team integration package
+Agent + YAML + assets + scorers + fixtures",fillcolor="#E8F5EA",color="#86B692"];
+setup [label="1  Prepare resources
+Reuse / set up vector search when needed"];
+register [label="2  Register wrapped model
+Package code, assets, dependencies and auth"];
+pre [label="3  Pre-deployment evaluation
+Run fixtures and quality gates"];
+deploy [label="4  Deploy serving endpoint
+Select version, compute and traffic"];
+validate [label="5  Smoke test + post-deployment evaluation
+Check the deployed agent"];
+source -> setup -> register -> pre -> deploy -> validate;
+}

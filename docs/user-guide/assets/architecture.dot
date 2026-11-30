@@ -1,0 +1,16 @@
+digraph G { rankdir=TB; graph [bgcolor="white",pad="0.22",nodesep="0.32",ranksep="0.40",fontname="Helvetica",fontsize=12]; node [shape=box,style="rounded,filled",fontname="Helvetica",fontsize=12,margin="0.18,0.14",color="#93B4DA",fillcolor="#EAF2FC",fontcolor="#16324F"]; edge [color="#64748B",arrowsize=0.7,penwidth=1.3];
+caller [label="Your application / API caller",fillcolor="#FFF3D6",color="#D9B65C"];
+serving [label="Databricks Model Serving",fillcolor="#FFF3D6",color="#D9B65C"];
+wrapper [label="AgentOPS serving wrapper
+Load target · adapt public protocol"];
+input [label="Input controls
+History / context · guardrail checks"];
+agent [label="Your agent
+Single agent or supervisor",fillcolor="#E8F5EA",color="#86B692"];
+dependencies [label="Your models, tools and workers",fillcolor="#E8F5EA",color="#86B692"];
+output [label="Output controls
+Guardrails · usage / cost · persistence"];
+response [label="Checked response / stream",fillcolor="#FFF3D6",color="#D9B65C"];
+caller -> serving -> wrapper -> input -> agent -> output -> response;
+agent -> dependencies [dir=both]; {rank=same; agent; dependencies;}
+}

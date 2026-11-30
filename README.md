@@ -2,7 +2,7 @@
 
 Production framework for deploying AI agents on Databricks with guardrails, evaluation, monitoring, and CI/CD.
 
-See the [AgentOPS user manual](docs/user-guide/agentops.md) for architecture, request/response diagrams, team structure and configuration options.
+See the [AgentOPS customer integration guide](docs/user-guide/agentops.md) for architecture, request/response diagrams, team structure and configuration options. A [printable PDF](docs/user-guide/AgentOPS-Customer-Integration-Guide.pdf) is also available.
 
 ## Quick Start
 

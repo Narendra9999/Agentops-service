@@ -1,0 +1,30 @@
+@page { size: A4; margin: 20mm 17mm 19mm;
+ @top-left { content: 'AgentOPS | Customer integration guide'; color: #56717b; font: 8pt Helvetica, sans-serif; }
+ @bottom-left { content: 'Integration guide • Configuration reference'; color: #64748b; font: 8pt Helvetica, sans-serif; }
+ @bottom-right { content: counter(page); color: #16324f; font: 9pt Helvetica, sans-serif; }
+}
+@page:first { @top-left { content: none; } }
+html { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #243746; }
+body { margin: 0; }
+h1 { font-size: 30pt; line-height: 1.12; color: #123f49; margin: 18mm 0 10mm; border-bottom: 4px solid #eb6238; padding-bottom: 7mm; }
+h2 { color: #123f49; font-size: 19pt; line-height: 1.2; margin: 12mm 0 5mm; break-after: avoid; }
+h3 { color: #1d5863; font-size: 13pt; margin: 7mm 0 3mm; break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+a { color: #246b9b; text-decoration: none; overflow-wrap: anywhere; }
+strong { color: #16324f; }
+ul, ol { padding-left: 5mm; margin-top: 2mm; margin-bottom: 4mm; }
+li { margin-bottom: 2mm; }
+code { font-family: 'Menlo', 'DejaVu Sans Mono', monospace; font-size: 8pt; overflow-wrap: anywhere; }
+pre { background: #f1f5f8; border-left: 3px solid #4b89b5; padding: 4mm; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8pt; line-height: 1.35; }
+pre code { font-size: 8pt; }
+table { width: 100%; border-collapse: collapse; margin: 4mm 0 6mm; font-size: 8.4pt; line-height: 1.35; table-layout: fixed; }
+thead { display: table-header-group; }
+th { background: #163f49; color: white; text-align: left; padding: 2.7mm; font-weight: 600; }
+td { border-bottom: 1px solid #d9e2e7; padding: 2.5mm; vertical-align: top; overflow-wrap: anywhere; }
+tr:nth-child(even) td { background: #f4f7f9; }
+tr { break-inside: avoid; }
+table code { font-size: 7.3pt; }
+img { display: block; max-width: 100%; max-height: 215mm; margin: 5mm auto; object-fit: contain; break-inside: avoid; }
+p:has(> img) { break-inside: avoid; }
+h2#architecture, h2#request-and-response-sequences, h2#team-project-structure, h2#configuration-reference, h2#operating-and-validating-an-agent { break-before: page; }
+h3#deployment-lifecycle, h3#streaming { break-before: page; }
