@@ -28,6 +28,33 @@ previous-plus-current block context for the LLM judge, and at least 512 retained
 Short answers can remain buffered. Approved text already delivered cannot be
 retracted. Each incremental judge evaluation is another paid model call.
 
+## Guardrail names and types reference
+
+`name` is the team's policy identifier, used in spans and response decisions.
+`type` selects the evaluator behavior. Names are configurable; they need not
+match the type (for example, `name: sensitive_data` with `type: pii`).
+
+| Policy name | Type | Evaluation | Purpose | Current supervisor configuration |
+|---|---|---|---|---|
+| `sensitive_data` | `pii` | Deterministic formats/context | Detect sensitive identifiers; default action `mask`, optional `block`. | Enabled for input and streaming output; rank 10. |
+| `jailbreak` | `jailbreak` | LLM judge, supplied built-in prompt | Detect jailbreaks and prompt injection. | Enabled for input; rank 20; default action `block`. |
+| `unsafe` | `unsafe` | LLM judge, supplied built-in prompt | Detect unsafe content under the supplied policy. | Enabled for input and streaming output; rank 30; default action `block`. |
+| `hallucination` (example name) | `hallucination` | LLM judge, supplied built-in prompt and reference evidence | Detect unsupported or contradicted factual claims. | Supported, not enabled for this supervisor; provide trustworthy evidence before enabling. |
+| Team-selected name | `custom` | LLM judge, explicit team prompt and model | Apply a customer-defined policy. | Supported, not configured for this supervisor. |
+
+PII classifications: email address, IP address, MAC address, vehicle identification
+number (VIN), credit-card number, IBAN, phone number, Social Security number,
+ITIN, passport number, bank-account number, UK NHS number and UK National
+Insurance number. See [sensitive-data formats](../sensitive-data-formats.md) for
+formats, validation and detection limitations.
+
+LLM policies require a judge model. Their actions are `block` (default) or
+`redact`; PII actions are `mask` (default) or `block`. A flagged decision triggers
+the configured action; confidence is informational, not an implicit threshold.
+Ranks are integers: lower runs first on input and last on output; 1/2/3 is valid.
+The old correctness/relevance/safety selections are not part of this team's new
+policy configuration. See [LLM guardrails](../llm-guardrails.md) for policy options.
+
 ## Team supervisor changes (not shared framework responsibilities)
 
 | Change | Files | Status |
