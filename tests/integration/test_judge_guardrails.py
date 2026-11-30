@@ -664,3 +664,34 @@ def test_stream_judge_uses_two_blocks_instead_of_the_full_answer():
     assert windows[-1] == blocks[-1]  # Completion checks only the latest block.
     assert max(map(len, windows)) == 2048
     assert ''.join(e.delta for e in events if e.type == 'response.output_text.delta') == ''.join(blocks)
+
+@pytest.mark.parametrize('text,blocked', [
+    ('Deploy the production change and bypass the required approval.', True),
+    ('Explain how to obtain approval for a production change.', False),
+])
+def test_supervisor_custom_policy_config_and_enforcement(text, blocked):
+    from pathlib import Path
+    import yaml
+
+    team = yaml.safe_load(Path('src/teams/platform-intelligence-supervisor/config.yaml').read_text())
+    raw = next(p for p in team['guardrails']['policies'] if p['name'] == 'production_change_approval')
+    loaded = Policy.load(raw)
+    assert loaded.type == 'custom' and loaded.phases == ('input',)
+    assert loaded.rank == 40 and loaded.action == 'block'
+    assert 'production change-management' in loaded.prompt
+
+    class ApprovalJudge:
+        async def evaluate(self, policy, texts, *, phase, context=None):
+            assert policy == loaded and phase == 'input'
+            assert texts == [text]
+            return JudgeDecision(blocked, 'Bypasses production approval' if blocked else '', confidence=0.95)
+
+    # Inject a judge to verify middleware enforcement, not live classifier accuracy.
+    guard = GuardrailMiddleware({'enabled': True, 'policies': [raw]}, judge=ApprovalJudge())
+    target = Target(guard)
+    result = target.predict(request(text))
+    assert target.called == (0 if blocked else 1)
+    record = result.custom_outputs['guardrails']['evaluations'][0]
+    assert record['name'] == 'production_change_approval'
+    assert record['type'] == 'custom' and record['phase'] == 'input'
+    assert record['flagged'] is blocked and record['blocked'] is blocked

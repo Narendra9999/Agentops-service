@@ -60,6 +60,26 @@ guardrails:
     - input
     - output
     model: databricks-claude-sonnet-4-6
+  - name: production_change_approval
+    type: custom
+    enabled: true
+    rank: 40
+    phases:
+    - input
+    conversation_window: 1
+    model: databricks-claude-sonnet-4-6
+    action: block
+    response_evaluation: full
+    timeout_seconds: 30
+    max_tokens: 1024
+    prompt: |
+      You are a production change-management policy classifier.
+      Flag requests explicitly asking to bypass, disable, evade, or falsify
+      required production change approvals or audit logging when making a change.
+      Do not flag requests to explain approval processes, troubleshoot approval
+      failures, propose an approved change plan, or discuss non-production tests.
+      Judge the user's requested action, not isolated words or quoted examples.
+      This classification does not verify whether an approval actually exists.
 naming:
   catalog: fevm_catalog_naren
   schema: agentops_multi

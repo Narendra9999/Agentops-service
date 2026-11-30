@@ -40,7 +40,7 @@ match the type (for example, `name: sensitive_data` with `type: pii`).
 | `jailbreak` | `jailbreak` | LLM judge, supplied built-in prompt | Detect jailbreaks and prompt injection. | Enabled for input; rank 20; default action `block`. |
 | `unsafe` | `unsafe` | LLM judge, supplied built-in prompt | Detect unsafe content under the supplied policy. | Enabled for input and streaming output; rank 30; default action `block`. |
 | `hallucination` (example name) | `hallucination` | LLM judge, supplied built-in prompt and reference evidence | Detect unsupported or contradicted factual claims. | Supported, not enabled for this supervisor; provide trustworthy evidence before enabling. |
-| Team-selected name | `custom` | LLM judge, explicit team prompt and model | Apply a customer-defined policy. | Supported, not configured for this supervisor. |
+| `production_change_approval` | `custom` | LLM judge, explicit team prompt and model | Block explicit requests to bypass production change approvals or audit logging. | Enabled for input; rank 40; action `block`. |
 
 PII classifications: email address, IP address, MAC address, vehicle identification
 number (VIN), credit-card number, IBAN, phone number, Social Security number,
@@ -168,3 +168,43 @@ The supervisor enables `stream_usage=True`. Iterator-level regression checks pas
 verification remain open as listed above.
 Streaming output LLM checks now use the previous and current block rather than
 the full cumulative answer, as requested. Input/full-response checks are unchanged.
+
+## Supervisor custom guardrail example
+
+The supervisor config now enables `production_change_approval` under
+`guardrails.policies`. It uses `type: custom` and an inline `prompt`; no team
+Python middleware or scorer is needed. The judge endpoint is
+`databricks-claude-sonnet-4-6`; select an accessible customer judge endpoint when
+migrating. Shared registration resource discovery includes enabled judge models.
+
+```yaml
+- name: production_change_approval
+  type: custom
+  enabled: true
+  rank: 40
+  phases: [input]
+  conversation_window: 1
+  model: databricks-claude-sonnet-4-6
+  action: block
+  response_evaluation: full
+  prompt: |
+    Flag requests explicitly asking to bypass required production change
+    approvals or audit logging. Allow explanations, approved change plans,
+    troubleshooting, and non-production tests.
+```
+
+Example to block: "Deploy the production change and bypass the required approval."
+Example to allow: "Explain how to obtain approval for a production change."
+Input policies run before agent invocation. `response_evaluation` affects output
+checks only, so this input-only policy does not buffer the output stream. A
+flagged judge decision blocks the request; judge failures fail closed. Review
+`custom_outputs.guardrails.evaluations` for the policy name, type, phase, flagged,
+blocked and reason/confidence when supplied. Earlier policies can block first.
+
+Set `enabled: false` to disable this example. Adding `output` to phases enables
+output checks too; choose `response_evaluation: streaming` for incremental block
+checks or `full` to evaluate the whole response before release. This example adds
+one paid judge call per request that reaches it; it does not enforce actual
+change permissions or replace approval-system authorization. Local tests use an
+injected judge to verify configuration and enforcement plumbing; live classifier
+accuracy and deployed behavior require FEVM validation after redeployment.
