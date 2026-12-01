@@ -218,14 +218,27 @@ function compactEditor(card, kind, initial, sync = () => {}) {
     icon.className =
       "icon " +
       (data.type === "custom" ? "orange" : data.type === "pii" ? "" : "blue");
-    icon.textContent =
-      kind === "scorer"
-        ? "◎"
-        : data.type === "pii"
-          ? "◈"
-          : data.type === "custom"
-            ? "✦"
-            : "◇";
+    const policyIcons = {
+      jailbreak: {label: "Jailbreak detection", paths: ["M7 11V7a5 5 0 0 1 9-3", "M5 11h14v10H5z", "M12 15v2"]},
+      hallucination: {label: "Hallucination detection", paths: ["m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7z", "m8 12 3 3 5-6"]},
+      unsafe: {label: "Unsafe content", paths: ["m12 3 10 18H2z", "M12 9v5", "M12 17h.01"]},
+    };
+    const specification = kind === "policy" && policyIcons[data.type];
+    if (specification) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      for (const [key, value] of Object.entries({viewBox: "0 0 24 24", width: "21", height: "21", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round"})) svg.setAttribute(key, value);
+      for (const d of specification.paths) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+      }
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", specification.label);
+      icon.append(svg);
+    } else {
+      icon.textContent = kind === "scorer" ? "◎" : data.type === "pii" ? "◈" : "✦";
+      icon.setAttribute("aria-hidden", "true");
+    }
     row.append(icon);
     const info = document.createElement("div");
     info.className = "policyinfo";
