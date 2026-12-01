@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AgentOPS · Agent onboarding</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="brand">◈ AgentOPS</div>
+      <p>AGENT LIFECYCLE</p>
+      <strong>＋ Register an agent</strong>
+      <div class="aside-bottom">
+        Your agent. Your orchestration.<br />Shared operational controls.
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span>Workspace / Agent onboarding</span
+        ><span id="storage">Connecting…</span>
+      </header>
+      <div class="heading">
+        <div>
+          <small>BUILD WITH CONFIDENCE</small>
+          <h1>Bring your agent to AgentOPS</h1>
+          <p>
+            Package your code, choose policies, and prepare a validated team
+            configuration.
+          </p>
+        </div>
+        <span class="badge">Guided onboarding</span>
+      </div>
+      <nav id="steps">
+        <button data-step="0">1 · Agent package</button
+        ><button data-step="1">2 · Guardrails</button
+        ><button data-step="2">3 · Evaluation</button
+        ><button data-step="3">4 · Review & export</button>
+      </nav>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <section data-panel="0">
+        <h2>Start with your agent</h2>
+        <p>
+          Upload a team ZIP with an <code>agent/</code> directory. Source
+          inspection does not execute your code.
+        </p>
+        <label class="drop"
+          >Agent ZIP<input id="zip" type="file" accept=".zip"
+        /></label>
+        <div class="grid">
+          <label
+            >Agent name<input id="name" placeholder="customer_support" /></label
+          ><label
+            >Target class<select id="target">
+              <option>Upload a package first</option>
+            </select></label
+          ><label
+            >Public response protocol<select id="protocol">
+              <option value="responses">ResponsesAgent</option>
+              <option value="chat_completions">Chat Completions</option>
+            </select></label
+          >
+        </div>
+        <p id="upload-info" class="muted">
+          Maximum 10 MiB compressed · 40 MiB expanded · 1,000 entries
+        </p>
+      </section>
+      <section data-panel="1" hidden>
+        <div class="row">
+          <div>
+            <h2>Choose your guardrails</h2>
+            <p>Input runs in ascending rank. Output runs in reverse order.</p>
+          </div>
+          <button id="add-policy">＋ Add policy</button>
+        </div>
+        <div id="policies"></div>
+        <label
+          >Streaming block size (characters)<input
+            id="chunk"
+            type="number"
+            value="1024"
+            min="1"
+        /></label>
+        <p class="muted">
+          Progressive output requires compatible streaming policies. Full
+          evaluation holds the response until checks complete.
+        </p>
+      </section>
+      <section data-panel="2" hidden>
+        <div class="row">
+          <div>
+            <h2>Define what good looks like</h2>
+            <p>
+              Create team-owned rubric scorers using the existing AgentOPS YAML
+              pattern.
+            </p>
+          </div>
+          <button id="add-scorer">＋ Add scorer</button>
+        </div>
+        <label
+          >Evaluation judge endpoint<input
+            id="eval-judge"
+            placeholder="Your model serving endpoint"
+        /></label>
+        <div id="scorers"></div>
+        <div class="grid">
+          <label
+            >Golden dataset (JSON)<input
+              id="golden"
+              type="file"
+              accept=".json" /></label
+          ><label
+            >Adversarial dataset (JSON)<input
+              id="adversarial"
+              type="file"
+              accept=".json"
+          /></label>
+        </div>
+        <p class="muted">
+          Each row requires a request string. Include expected_response for
+          expected answer guidance.
+        </p>
+      </section>
+      <section data-panel="3" hidden>
+        <h2>Review your team package</h2>
+        <p>
+          Validation checks structure and configuration. It does not run your
+          agent or evaluate model quality.
+        </p>
+        <div class="row">
+          <button id="validate">Validate configuration</button
+          ><button id="save">Save revision & prepare ZIP</button
+          ><a id="download" hidden>Download team package ↓</a>
+        </div>
+        <pre id="report">
+Run validation to preview the generated config.yaml.</pre>
+        <div class="callout">
+          Pipeline launch is not connected in this build. Export the package for
+          your existing AgentOPS pipeline.
+        </div>
+        <label
+          >Resume a saved draft<input
+            id="resume-id"
+            placeholder="Draft ID"
+          /><button id="resume">Load draft</button></label
+        >
+      </section>
+      <footer>
+        <button id="back">← Back</button
+        ><span id="draft-status">No package uploaded</span
+        ><button id="next" class="primary">Continue →</button>
+      </footer>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
