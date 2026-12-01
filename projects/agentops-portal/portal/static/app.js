@@ -219,7 +219,7 @@ function compactEditor(card, kind, initial, sync = () => {}) {
     icon.className = "icon " + (kind === "scorer" ? "blue" : policyColors[data.type] || "");
     const policyIcons = {
       jailbreak: {label: "Jailbreak detection", paths: ["M7 11V7a5 5 0 0 1 9-3", "M5 11h14v10H5z", "M12 15v2"]},
-      hallucination: {label: "Hallucination detection", paths: ["m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7z", "m8 12 3 3 5-6"]},
+      hallucination: {label: "Hallucination detection", paths: ["M6 15a4 4 0 0 1-1-7 4 4 0 0 1 7-4 4 4 0 0 1 7 2 4 4 0 0 1 0 8 4 4 0 0 1-6 2 4 4 0 0 1-7-1Z", "M8 19a1 1 0 1 0 0 .01Z", "M4 22h.01"]},
       unsafe: {label: "Unsafe content", paths: ["m12 3 10 18H2z", "M12 9v5", "M12 17h.01"]},
     };
     const specification = kind === "policy" && policyIcons[data.type];
