@@ -1,24 +1,17 @@
-bundle:
-  name: agentops-portal
-variables:
-  lakebase_branch:
-    description: Dedicated portal Lakebase branch resource path
-  lakebase_database:
-    description: Dedicated portal Lakebase database resource path
 resources:
   apps:
     portal:
-      name: agentops-portal
+      name: ${var.app_name}
       description: AgentOPS team onboarding portal
-      source_code_path: .
+      source_code_path: ../build
       config:
         command: [python, app.py]
+        env:
+          - name: LAKEBASE_ENDPOINT
+            value: ${var.lakebase_endpoint}
       resources:
         - name: portal-store
           postgres:
             branch: ${var.lakebase_branch}
             database: ${var.lakebase_database}
             permission: CAN_CONNECT_AND_CREATE
-targets:
-  dev:
-    default: true

@@ -1,0 +1,38 @@
+bundle:
+  name: agentops-portal
+include:
+  - resources/*.yml
+variables:
+  app_name:
+    default: agentops-portal
+    description: Databricks App name (use a distinct name for a separate environment)
+  lakebase_branch:
+    description: Dedicated portal Lakebase branch resource path
+  lakebase_database:
+    description: Dedicated portal Lakebase database resource path
+  lakebase_endpoint:
+    description: Lakebase endpoint resource path used for OAuth credential generation
+artifacts:
+  portal_source:
+    path: .
+    build: python3 prepare.py
+sync:
+  include:
+    - build/**
+  exclude:
+    - '*.png'
+    - '**/__pycache__/**'
+    - '**/*.pyc'
+targets:
+  dev:
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/agentops-portal/dev
+  fevm:
+    workspace:
+      host: https://fevm-classic-stable-naren.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/agentops-portal/fevm
+    variables:
+      lakebase_branch: projects/agentops-portal/branches/production
+      lakebase_database: projects/agentops-portal/branches/production/databases/databricks-postgres
+      lakebase_endpoint: projects/agentops-portal/branches/production/endpoints/primary

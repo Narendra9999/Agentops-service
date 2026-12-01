@@ -53,3 +53,21 @@ Deployment `01f1ed35d2ee17d5935dfad5b888b1bb` succeeded.
 The preview's concept selector, fictitious sample status, owner identity and deploy
 action were replaced with the implemented guided workflow and actual draft state.
 Pipeline launch remains unavailable and is not implied by the updated design.
+
+## Dedicated bundle project
+
+Portal moved from `apps/agentops-portal` to `projects/agentops-portal`.
+
+- [x] Strict FEVM bundle validation passed.
+- [x] Existing App bound to bundle resource `portal` without replacing its identity.
+- [x] `bundle deploy` built shared validators and uploaded the app source.
+- [x] `bundle run portal` started deployment `01f1ed9ffaab1321be0f288563fa2d3a` successfully.
+- [x] Authenticated desktop/mobile UI workflow passed against the bundle deployment.
+- [x] Existing supervisor draft remained accessible after migration.
+
+Initial launch failed because a sync exclusion omitted the portal package from
+build/. Removing that exclusion corrected the staged source; final deployment
+and browser validation passed. Lakebase was reused, not recreated.
+
+This validation concerns deployment of the portal itself. Running uploaded agents
+through the agent-serving deployment pipeline remains separate future work.

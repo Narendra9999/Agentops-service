@@ -30,11 +30,11 @@ and administrator-approved pipeline targets remain follow-up work.
 
 ## Local development
 
-From the repository root, install `apps/agentops-portal/requirements.txt` in a virtual environment:
+From the repository root, install `projects/agentops-portal/requirements.txt` in a virtual environment:
 
 ```sh
-PORTAL_LOCAL_MODE=true PYTHONPATH=src:apps/agentops-portal python apps/agentops-portal/app.py
-PYTHONPATH=src:apps/agentops-portal pytest tests/portal -q
+PORTAL_LOCAL_MODE=true PYTHONPATH=src:projects/agentops-portal python projects/agentops-portal/app.py
+PYTHONPATH=src:projects/agentops-portal pytest tests/portal -q
 ```
 
 Open http://localhost:8000. Local memory is discarded at restart. Deployed mode
@@ -54,30 +54,15 @@ scorers/domain/           # optional existing scorer YAML
 fixtures/                # optional existing fixtures
 ```
 
-## Databricks Apps deployment
+## Databricks Apps runtime
 
-1. Create a dedicated Lakebase project and confirm its branch/database resource paths.
-2. Run `python apps/agentops-portal/stage.py /tmp/new-portal-stage --lakebase-endpoint projects/<project>/branches/<branch>/endpoints/<endpoint>` with a new path.
-   This stages exact shared validator sources, never a second implementation.
-3. Attach a `postgres` App resource with `branch`, `database`, and
-   `permission: CAN_CONNECT_AND_CREATE`. The App service principal must create
-   the fresh `agentops_portal` schema first; do not initialize it as a local user.
-4. Sync the stage directory to a dedicated workspace directory with
-   `databricks sync <stage> <workspace-path> --profile <selected-profile>`.
-5. Once App compute is running, deploy using
-   `databricks apps deploy agentops-portal --source-code-path <workspace-path> --profile <selected-profile>`.
+The App service principal creates and owns the fresh `agentops_portal` Lakebase
+schema. The platform injects PGHOST, PGUSER and PGDATABASE. The bundle config
+supplies LAKEBASE_ENDPOINT. New pooled connections obtain OAuth credentials,
+require TLS and recycle after 40 minutes. No database password is stored in YAML.
+The server binds to DATABRICKS_APP_PORT, defaulting to 8000 locally.
 
-The platform injects `PGHOST`, `PGUSER`, `PGDATABASE` and App
-service-principal authentication. The staging command sets `LAKEBASE_ENDPOINT` explicitly
-from the confirmed endpoint resource path; it is not injected in every workspace. New pooled connections obtain fresh OAuth
-credentials; connections recycle after 40 minutes and use required TLS.
-No database password is placed in YAML. Pool size is capped at five.
-`DATABRICKS_APP_PORT` is used for the server port.
-
-`databricks.yml` is a bundle template copied into the **staged** source directory
-with matching runtime settings. For bundle deployment, supply `lakebase_branch` and
-`lakebase_database` variables. The Apps CLI validator currently detects Node
-projects only, so Python/ASGI and browser tests are required for this app.
+See **Dedicated project and bundle deployment** below for deployment commands.
 
 ## Boundaries and next iteration
 
@@ -108,3 +93,34 @@ python tests/portal/browser_smoke.py --profile <profile> --url <app-url>
 ```
 
 The cloud browser test creates a retained test draft; it does not invoke agents.
+
+## Dedicated project and bundle deployment
+
+This project is managed independently of the agent-serving pipeline. Run commands
+from `projects/agentops-portal`. It uses the repository's shared validators;
+`prepare.py` copies their exact sources into ignored `build/`, without importing
+team agents. The bundle artifact build runs preparation automatically.
+
+```sh
+# Existing portal only, once per target/state location:
+databricks bundle deployment bind portal agentops-portal -t fevm --profile fevm-naren --auto-approve
+# Validate, upload/update the app resource, then start a source deployment:
+databricks bundle validate --strict -t fevm --profile fevm-naren
+databricks bundle deploy -t fevm --profile fevm-naren
+databricks bundle run portal -t fevm --profile fevm-naren
+```
+
+`bundle deploy` manages the App resource and uploads source. `bundle run portal`
+starts the application source deployment. Both are needed for a complete rollout.
+The existing app remains attached to its dedicated Lakebase project. The bundle
+does not create or destroy that project, and does not deploy inference endpoints.
+
+For another workspace, use target `dev`, select its CLI profile explicitly and
+supply `app_name`, `lakebase_branch`, `lakebase_database`, and `lakebase_endpoint`
+through bundle variable overrides. The Lakebase project must already exist.
+Jenkins can use the same validate/deploy/run commands with its configured
+Databricks authentication; no credentials belong in these YAML files.
+
+`resources/portal.apps.yml` is the resource definition, `databricks.yml` holds
+variables and targets, and `app.yaml` defines the default local/UI start command.
+The bundle supplies the resolved Lakebase endpoint in the deployed App config.
