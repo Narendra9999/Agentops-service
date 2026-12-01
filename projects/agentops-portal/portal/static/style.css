@@ -961,3 +961,8 @@ textarea {
     display: none;
   }
 }
+
+/* Distinct policy identities; shape and labels also identify each policy. */
+.icon.policy-purple { background: #f1eafa; color: #7442a4; }
+.icon.policy-teal { background: #e2f3f3; color: #176e75; }
+.icon.policy-red { background: #fce9e9; color: #b33737; }

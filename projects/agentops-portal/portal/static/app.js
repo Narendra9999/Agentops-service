@@ -215,9 +215,8 @@ function compactEditor(card, kind, initial, sync = () => {}) {
       row.append(rank);
     }
     const icon = document.createElement("div");
-    icon.className =
-      "icon " +
-      (data.type === "custom" ? "orange" : data.type === "pii" ? "" : "blue");
+    const policyColors = {pii: "", custom: "orange", jailbreak: "policy-purple", hallucination: "policy-teal", unsafe: "policy-red"};
+    icon.className = "icon " + (kind === "scorer" ? "blue" : policyColors[data.type] || "");
     const policyIcons = {
       jailbreak: {label: "Jailbreak detection", paths: ["M7 11V7a5 5 0 0 1 9-3", "M5 11h14v10H5z", "M12 15v2"]},
       hallucination: {label: "Hallucination detection", paths: ["m12 3 8 4v6c0 4-8 8-8 8s-8-4-8-8V7z", "m8 12 3 3 5-6"]},
