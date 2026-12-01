@@ -88,3 +88,23 @@ classes; imported aliases and dynamically generated classes require later suppor
 Only the team's existing pipeline should execute or deploy uploaded packages.
 Framework guardrail validation is authoritative. Rubric/data form validation is
 portal-specific and emits the existing framework YAML/JSON formats.
+
+## Guided design
+
+The live UI uses the approved guided-onboarding composition: sidebar navigation,
+connected progress steps, compact policy/scorer rows, modal editors, output release
+controls, and a live integration summary. Preview sample names/counts are replaced
+with actual draft values. Policy switches enable/disable a policy without deleting
+its settings. Cancelling or pressing Escape in an editor restores its prior values.
+The final step says **Review & export** because pipeline launch is not connected.
+Organization controls are visibly disabled until implemented.
+
+The browser test also checks policy switches, cancelling edits, global release
+mode changes, and a 390px mobile viewport without horizontal overflow:
+
+```sh
+python tests/portal/browser_smoke.py
+python tests/portal/browser_smoke.py --profile <profile> --url <app-url>
+```
+
+The cloud browser test creates a retained test draft; it does not invoke agents.

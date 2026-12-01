@@ -34,3 +34,22 @@ python tests/portal/cloud_smoke.py --profile <profile> --url <app-url>
 
 The cloud smoke test creates a small retained validation draft. It never invokes
 an agent, judge, serving endpoint or deployment pipeline. Uploaded code is not executed.
+
+## Guided-design alignment
+
+Deployment `01f1ed35d2ee17d5935dfad5b888b1bb` succeeded.
+
+- [x] Reused the approved guided-preview styling and composition.
+- [x] Restored sidebar sections, connected circular stepper, compact policy rows,
+  native modal editors, output release panel and right-hand integration summary.
+- [x] Replaced preview values with actual draft details, enabled policy counts,
+  scorer counts and uploaded test-case counts.
+- [x] Verified policy switches, edit cancellation and global full/streaming controls.
+- [x] Desktop and 390px mobile browser workflow passed locally and on the deployed App.
+- [x] Authenticated cloud browser completed upload → policy → rubric → validation →
+  Lakebase revision save → package download, with no JavaScript errors.
+- [x] All 18 Python tests still pass; shared framework/backend code was unchanged.
+
+The preview's concept selector, fictitious sample status, owner identity and deploy
+action were replaced with the implemented guided workflow and actual draft state.
+Pipeline launch remains unavailable and is not implied by the updated design.

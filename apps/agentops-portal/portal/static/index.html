@@ -7,150 +7,384 @@
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
-    <aside>
-      <div class="brand">◈ AgentOPS</div>
-      <p>AGENT LIFECYCLE</p>
-      <strong>＋ Register an agent</strong>
-      <div class="aside-bottom">
-        Your agent. Your orchestration.<br />Shared operational controls.
+    <header class="conceptbar">
+      <div>
+        <strong>AgentOPS portal</strong
+        ><small>Configure your agent integration</small>
       </div>
-    </aside>
-    <main>
-      <header>
-        <span>Workspace / Agent onboarding</span
-        ><span id="storage">Connecting…</span>
-      </header>
-      <div class="heading">
-        <div>
-          <small>BUILD WITH CONFIDENCE</small>
-          <h1>Bring your agent to AgentOPS</h1>
-          <p>
-            Package your code, choose policies, and prepare a validated team
-            configuration.
-          </p>
-        </div>
-        <span class="badge">Guided onboarding</span>
+      <div class="concepts">
+        <button class="active" aria-current="page">
+          01 · Guided onboarding
+        </button>
       </div>
-      <nav id="steps">
-        <button data-step="0">1 · Agent package</button
-        ><button data-step="1">2 · Guardrails</button
-        ><button data-step="2">3 · Evaluation</button
-        ><button data-step="3">4 · Review & export</button>
-      </nav>
-      <div id="notice" role="status" aria-live="polite"></div>
-      <section data-panel="0">
-        <h2>Start with your agent</h2>
-        <p>
-          Upload a team ZIP with an <code>agent/</code> directory. Source
-          inspection does not execute your code.
-        </p>
-        <label class="drop"
-          >Agent ZIP<input id="zip" type="file" accept=".zip"
-        /></label>
-        <div class="grid">
-          <label
-            >Agent name<input id="name" placeholder="customer_support" /></label
-          ><label
-            >Target class<select id="target">
-              <option>Upload a package first</option>
-            </select></label
-          ><label
-            >Public response protocol<select id="protocol">
-              <option value="responses">ResponsesAgent</option>
-              <option value="chat_completions">Chat Completions</option>
-            </select></label
+      <span class="badge gray" id="storage">Connecting…</span>
+    </header>
+    <div class="shell">
+      <aside>
+        <div class="logo">Agent<em>OPS</em></div>
+        <div class="side-label">WORKSPACE</div>
+        <nav id="nav" aria-label="Onboarding sections">
+          <button data-nav="0"><span>▧</span>Agent package</button
+          ><button data-nav="1"><span>◇</span>Guardrails</button
+          ><button data-nav="2"><span>◎</span>Evaluation</button
+          ><button data-nav="3"><span>↗</span>Review & export</button>
+        </nav>
+        <div class="side-label">ORGANIZATION</div>
+        <nav aria-label="Organization">
+          <button disabled title="Pipeline integration is not connected yet">
+            <span>◇</span>Deployment targets</button
+          ><button disabled title="Organization settings are not available yet">
+            <span>⚙</span>Settings
+          </button>
+        </nav>
+        <div class="sidefoot">
+          AgentOPS workspace<br /><span style="font-size: 10px"
+            >Private agent integration</span
           >
         </div>
-        <p id="upload-info" class="muted">
-          Maximum 10 MiB compressed · 40 MiB expanded · 1,000 entries
-        </p>
-      </section>
-      <section data-panel="1" hidden>
-        <div class="row">
+      </aside>
+      <main>
+        <div class="top">
           <div>
-            <h2>Choose your guardrails</h2>
-            <p>Input runs in ascending rank. Output runs in reverse order.</p>
+            Workspace &nbsp;/&nbsp; Agents &nbsp;/&nbsp;
+            <b id="breadcrumb">New agent</b>
           </div>
-          <button id="add-policy">＋ Add policy</button>
-        </div>
-        <div id="policies"></div>
-        <label
-          >Streaming block size (characters)<input
-            id="chunk"
-            type="number"
-            value="1024"
-            min="1"
-        /></label>
-        <p class="muted">
-          Progressive output requires compatible streaming policies. Full
-          evaluation holds the response until checks complete.
-        </p>
-      </section>
-      <section data-panel="2" hidden>
-        <div class="row">
-          <div>
-            <h2>Define what good looks like</h2>
-            <p>
-              Create team-owned rubric scorers using the existing AgentOPS YAML
-              pattern.
-            </p>
+          <div class="person">
+            <span class="badge gray">Onboarding</span
+            ><span class="avatar" aria-label="AgentOPS">AO</span>
           </div>
-          <button id="add-scorer">＋ Add scorer</button>
         </div>
-        <label
-          >Evaluation judge endpoint<input
-            id="eval-judge"
-            placeholder="Your model serving endpoint"
-        /></label>
-        <div id="scorers"></div>
-        <div class="grid">
-          <label
-            >Golden dataset (JSON)<input
-              id="golden"
-              type="file"
-              accept=".json" /></label
-          ><label
-            >Adversarial dataset (JSON)<input
-              id="adversarial"
-              type="file"
-              accept=".json"
-          /></label>
-        </div>
-        <p class="muted">
-          Each row requires a request string. Include expected_response for
-          expected answer guidance.
-        </p>
-      </section>
-      <section data-panel="3" hidden>
-        <h2>Review your team package</h2>
-        <p>
-          Validation checks structure and configuration. It does not run your
-          agent or evaluate model quality.
-        </p>
-        <div class="row">
-          <button id="validate">Validate configuration</button
-          ><button id="save">Save revision & prepare ZIP</button
-          ><a id="download" hidden>Download team package ↓</a>
-        </div>
-        <pre id="report">
+        <div class="content">
+          <div class="heading">
+            <div>
+              <div class="eyebrow">NEW AGENT INTEGRATION</div>
+              <h1 id="page-title">Connect your agent</h1>
+              <p id="page-subtitle">
+                Bring your implementation. Keep your orchestration.
+              </p>
+            </div>
+            <span class="badge gray" id="revision-badge">Unsaved draft</span>
+          </div>
+          <nav class="steps" id="steps" aria-label="Onboarding progress">
+            <button class="step" data-step="0"><i>1</i>Upload agent</button
+            ><button class="step" data-step="1"><i>2</i>Guardrails</button
+            ><button class="step" data-step="2"><i>3</i>Evaluation</button
+            ><button class="step" data-step="3"><i>4</i>Review & export</button>
+          </nav>
+          <div id="notice" role="status" aria-live="polite"></div>
+          <div class="grid">
+            <div>
+              <div data-panel="0">
+                <div class="panel">
+                  <div class="ph">
+                    <div>
+                      <h2>Agent package</h2>
+                      <p>
+                        Upload your implementation, dependencies and required
+                        assets.
+                      </p>
+                    </div>
+                    <span class="badge gray" id="package-state"
+                      >No package</span
+                    >
+                  </div>
+                  <div class="body">
+                    <label class="drop"
+                      ><span style="font-size: 30px; color: #7398ab">⇧</span
+                      ><b id="filename">Choose an agent ZIP</b>
+                      <p>Browse your computer to select a package</p>
+                      <small
+                        >10 MiB maximum · Source is inspected without executing
+                        it</small
+                      ><input
+                        id="zip"
+                        type="file"
+                        accept=".zip"
+                        aria-label="Agent ZIP"
+                    /></label>
+                    <div class="two" style="margin-top: 22px">
+                      <label
+                        >Agent name<input
+                          id="name"
+                          placeholder="customer_support"
+                      /></label>
+                      <div class="field">
+                        <label>Draft access</label
+                        ><input
+                          value="Private · authenticated user"
+                          readonly
+                          aria-label="Draft access"
+                        />
+                      </div>
+                    </div>
+                    <div class="filetree" id="filetree"></div>
+                    <p id="upload-info" class="muted">
+                      Maximum 40 MiB expanded · 1,000 entries
+                    </p>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="ph"><h2>Confirm the entry point</h2></div>
+                  <div class="body">
+                    <div class="two">
+                      <label
+                        >Target module<input
+                          id="module"
+                          readonly
+                          placeholder="Detected from your ZIP" /></label
+                      ><label
+                        >Target class<select id="target">
+                          <option value="">Upload a package first</option>
+                        </select></label
+                      >
+                    </div>
+                    <label
+                      >Public response protocol<select id="protocol">
+                        <option value="responses">ResponsesAgent</option>
+                        <option value="chat_completions">
+                          Chat Completions
+                        </option>
+                      </select></label
+                    >
+                    <div class="note">
+                      Select the public entry point. Your team retains control
+                      of agent orchestration and worker calls.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div data-panel="1" hidden>
+                <div class="panel">
+                  <div class="ph">
+                    <div>
+                      <h2>Guardrail policies</h2>
+                      <p>
+                        Choose checks for incoming requests and outgoing
+                        responses.
+                      </p>
+                    </div>
+                    <button class="btn small" id="add-policy">
+                      + Add guardrail
+                    </button>
+                  </div>
+                  <div class="policies" id="policies"></div>
+                  <div class="empty" id="policy-empty">
+                    No guardrails selected. Add a built-in policy or define your
+                    own judge prompt.
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="ph">
+                    <div>
+                      <h2>Output release behavior</h2>
+                      <p>
+                        Decide when approved response text reaches the user.
+                      </p>
+                    </div>
+                    <span class="badge gray" id="release-badge"
+                      >No output checks</span
+                    >
+                  </div>
+                  <div class="body">
+                    <div class="two">
+                      <label
+                        >Response evaluation<select id="release">
+                          <option value="streaming">
+                            Progressive streaming
+                          </option>
+                          <option value="full" selected>Full response</option>
+                          <option value="mixed" disabled>
+                            Mixed · configured per policy
+                          </option>
+                        </select></label
+                      ><label
+                        >Evaluation block size<input
+                          id="chunk"
+                          type="number"
+                          value="1024"
+                          min="1"
+                          aria-label="Streaming block size (characters)"
+                      /></label>
+                    </div>
+                    <div class="note" id="release-note">
+                      Output release depends on the selected output policies.
+                      Configure full or streaming evaluation in each policy.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div data-panel="2" hidden>
+                <div class="panel">
+                  <div class="ph">
+                    <div>
+                      <h2>Quality criteria</h2>
+                      <p>
+                        Score answer quality independently of runtime
+                        guardrails.
+                      </p>
+                    </div>
+                    <button class="btn small" id="add-scorer">
+                      + Add scorer
+                    </button>
+                  </div>
+                  <div class="policies" id="scorers"></div>
+                  <div class="empty" id="scorer-empty">
+                    No custom scorers added. Create a rubric with explicit score
+                    anchors.
+                  </div>
+                  <div class="body">
+                    <label
+                      >Evaluation judge endpoint<input
+                        id="eval-judge"
+                        placeholder="Your model serving endpoint"
+                    /></label>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="ph">
+                    <div>
+                      <h2>Evaluation datasets</h2>
+                      <p>
+                        Use representative examples to validate your
+                        integration.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="body">
+                    <div class="two">
+                      <label class="drop"
+                        ><b>Golden dataset</b>
+                        <p>Representative requests and expected answers</p>
+                        <input
+                          id="golden"
+                          type="file"
+                          accept=".json"
+                          aria-label="Golden dataset (JSON)"
+                        /><span class="dataset-state" id="golden-state"
+                          >No dataset selected</span
+                        ></label
+                      ><label class="drop"
+                        ><b>Adversarial dataset</b>
+                        <p>Policy boundaries and challenging requests</p>
+                        <input
+                          id="adversarial"
+                          type="file"
+                          accept=".json"
+                          aria-label="Adversarial dataset (JSON)"
+                        /><span class="dataset-state" id="adversarial-state"
+                          >No dataset selected</span
+                        ></label
+                      >
+                    </div>
+                    <div class="note">
+                      Each JSON row requires a request string. Use explicit
+                      score anchors; a rubric score is different from a Boolean
+                      pass rate.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div data-panel="3" hidden>
+                <div class="panel">
+                  <div class="ph">
+                    <div>
+                      <h2>Ready for validation</h2>
+                      <p>
+                        Review the revision before preparing your team package.
+                      </p>
+                    </div>
+                    <span class="badge gray" id="validation-state"
+                      >Not validated</span
+                    >
+                  </div>
+                  <div class="body">
+                    <p id="review-summary">
+                      Upload a package and configure its integration.
+                    </p>
+                    <div class="alert" style="margin-top: 20px">
+                      Structural validation does not run agent code, evaluate
+                      answer quality, or verify downstream permissions.
+                    </div>
+                    <div class="toolbar">
+                      <button class="btn" id="validate">
+                        Validate configuration</button
+                      ><button class="btn primary" id="save">
+                        Save revision & prepare ZIP</button
+                      ><a class="btn" id="download" hidden
+                        >Download team package ↓</a
+                      >
+                    </div>
+                    <details id="report-details">
+                      <summary>
+                        Generated configuration and validation report
+                      </summary>
+                      <pre id="report">
 Run validation to preview the generated config.yaml.</pre>
-        <div class="callout">
-          Pipeline launch is not connected in this build. Export the package for
-          your existing AgentOPS pipeline.
+                    </details>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="ph">
+                    <h2>Pipeline integration</h2>
+                    <span class="badge gray">Not connected</span>
+                  </div>
+                  <div class="body">
+                    <div class="note">
+                      Export the package for your existing AgentOPS pipeline.
+                      Launching deployment and evaluation from this portal is
+                      not available yet.
+                    </div>
+                    <div class="resume">
+                      <label
+                        >Resume a saved draft<input
+                          id="resume-id"
+                          placeholder="Draft ID" /></label
+                      ><button class="btn" id="resume">Load draft</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="summary">
+              <div class="panel">
+                <div class="ph"><h2>Integration summary</h2></div>
+                <div class="body">
+                  <span class="badge gray" id="summary-revision"
+                    >Unsaved draft</span
+                  >
+                  <dl>
+                    <dt>Agent</dt>
+                    <dd id="summary-agent">Not named</dd>
+                    <dt>Access</dt>
+                    <dd>Private draft</dd>
+                    <dt>Target class</dt>
+                    <dd class="code" id="summary-target">Not selected</dd>
+                    <dt>Public protocol</dt>
+                    <dd id="summary-protocol">ResponsesAgent</dd>
+                    <dt>Guardrails</dt>
+                    <dd id="summary-policies">0 enabled policies</dd>
+                    <dt>Evaluation</dt>
+                    <dd id="summary-evaluation">
+                      0 custom scorers · 0 test cases
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="note">
+                <strong>Teams own agent behavior.</strong><br />AgentOPS adds
+                controls around the public request and response. Your
+                orchestration stays with your team.
+              </div>
+            </div>
+          </div>
+          <footer class="footer">
+            <button class="btn" id="back">← Back</button>
+            <p id="draft-status">No package uploaded</p>
+            <button class="btn primary" id="next">Continue →</button>
+          </footer>
         </div>
-        <label
-          >Resume a saved draft<input
-            id="resume-id"
-            placeholder="Draft ID"
-          /><button id="resume">Load draft</button></label
-        >
-      </section>
-      <footer>
-        <button id="back">← Back</button
-        ><span id="draft-status">No package uploaded</span
-        ><button id="next" class="primary">Continue →</button>
-      </footer>
-    </main>
+      </main>
+    </div>
     <script src="/static/app.js"></script>
   </body>
 </html>
